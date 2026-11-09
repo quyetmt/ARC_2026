@@ -12,10 +12,10 @@ Install
   Log: %TEMP%\ARC-MCP-Setup.log
 
 Where files go
-  Revit 2022-2026  C:\ProgramData\Autodesk\Revit\Addins\<year>\ArcMcp.addin + ArcMcp\
-  Revit 2027       C:\Program Files\Autodesk\Revit\Addins\2027\ArcMcp.addin + ArcMcp\
+  Revit 2022-2026  C:\ProgramData\Autodesk\Revit\Addins\<year>\ARCMCP.addin + ARCMCP\
+  Revit 2027       C:\Program Files\Autodesk\Revit\Addins\2027\ARCMCP.addin + ARCMCP\
                    (isolated add-in context "ARCMCP_Isolated")
-  MCP server       C:\Program Files\ARC\ARC MCP\Server\<version>\ArcMcp.Server.exe
+  MCP server       C:\Program Files\ARC\ARC MCP\Server\<version>\ARCMCP.Server.exe
 
 AI apps (configured automatically for the user who installs, and for every
 other Windows user the first time they start Revit). Only the "arc-mcp" entry
@@ -27,7 +27,7 @@ is added; other MCP servers are left untouched; each file is backed up first
   Grok Build       %USERPROFILE%\.grok\config.toml
   Cursor / VS Code / Windsurf / Gemini CLI when present
   Restart the AI app after installing.
-  Re-run by hand:  "C:\Program Files\ARC\ARC MCP\Server\<version>\ArcMcp.Server.exe" register
+  Re-run by hand:  "C:\Program Files\ARC\ARC MCP\Server\<version>\ARCMCP.Server.exe" register
 
   ChatGPT web and Grok web only accept MCP servers on a public HTTPS URL;
   ARC MCP does not expose Revit to the internet.

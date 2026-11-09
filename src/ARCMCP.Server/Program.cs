@@ -1,0 +1,42 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Server;
+using ARCMCP.Server.Connection;
+using ARCMCP.Server.Registration;
+
+// ARC MCP: "register" / "unregister" add or remove this server in the MCP config
+// of every AI client found for the current user (used by the installer).
+if (args.Length > 0 && (args[0].Equals("register", StringComparison.OrdinalIgnoreCase)
+                        || args[0].Equals("unregister", StringComparison.OrdinalIgnoreCase)))
+{
+    return ClientRegistrar.Run(args);
+}
+
+var builder = Host.CreateApplicationBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
+builder.Services.AddSingleton(new RevitConnectionManager(new RevitTargetResolver()));
+builder.Services
+    .AddMcpServer(options =>
+    {
+        options.ServerInfo = new()
+        {
+            Name = "arc-mcp",
+            Version = typeof(RevitConnectionManager).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"
+        };
+        options.ServerInstructions =
+            "ARC MCP exposes hundreds of dedicated Revit tools (Revit 2023-2027). Every open Revit file has its own " +
+            "server port: tool calls go to the file that is active in Revit unless another one was picked with " +
+            "select_revit_document. When several files are open, call list_revit_documents first and make sure the " +
+            "target is the file the user means. " +
+            "ALWAYS prefer the dedicated tool that matches the task (parameters, filtering/queries, model statistics, " +
+            "views, schedules, tags, dimensions, rebar, steel, IFC, Power BI). Destructive tools accept a dryRun option: " +
+            "preview before committing. send_code_to_revit is a LAST RESORT: it runs C# inside Revit without any dialog; use it " +
+            "only when no dedicated tool covers the operation, never for modal family editing (Document.EditFamily deadlocks from the " +
+            "external-event context).";
+    })
+    .WithStdioServerTransport()
+    .WithToolsFromAssembly();
+await builder.Build().RunAsync();
+return 0;

@@ -5,25 +5,25 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARC2026", "ARC2026\ARC2026.csproj", "{D003E3C1-FEB3-4237-8675-1ED9E2256678}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArcMcp.Core", "src\ArcMcp.Core\ArcMcp.Core.csproj", "{51429A08-2780-5A7C-BDF3-FCA64AAD694E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARCMCP.Core", "src\ARCMCP.Core\ARCMCP.Core.csproj", "{51429A08-2780-5A7C-BDF3-FCA64AAD694E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArcMcp.Plugin", "src\ArcMcp.Plugin\ArcMcp.Plugin.csproj", "{CE970146-C882-5AEF-B713-A147E70F4753}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARCMCP.Plugin", "src\ARCMCP.Plugin\ARCMCP.Plugin.csproj", "{CE970146-C882-5AEF-B713-A147E70F4753}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArcMcp.Tools", "src\ArcMcp.Tools\ArcMcp.Tools.csproj", "{5D24503D-9F8B-57FD-8219-7131874C21AB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARCMCP.Tools", "src\ARCMCP.Tools\ARCMCP.Tools.csproj", "{5D24503D-9F8B-57FD-8219-7131874C21AB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArcMcp.Server", "src\ArcMcp.Server\ArcMcp.Server.csproj", "{A1A00ADF-120F-56A6-A673-5F45083D56E5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARCMCP.Server", "src\ARCMCP.Server\ARCMCP.Server.csproj", "{A1A00ADF-120F-56A6-A673-5F45083D56E5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArcMcp.Setup", "src\ArcMcp.Setup\ArcMcp.Setup.csproj", "{31AA7170-B0B2-54C9-894D-117E598A28B6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARCMCP.Setup", "src\ARCMCP.Setup\ARCMCP.Setup.csproj", "{31AA7170-B0B2-54C9-894D-117E598A28B6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArcMcp.Tests", "src\ArcMcp.Tests\ArcMcp.Tests.csproj", "{9B427608-4840-576E-B301-224C97218BDD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ARCMCP.Tests", "src\ARCMCP.Tests\ARCMCP.Tests.csproj", "{9B427608-4840-576E-B301-224C97218BDD}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ArcMcp", "ArcMcp", "{0BFF5191-A441-5B87-94EF-8EFCDD6D837D}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ARCMCP", "ARCMCP", "{0BFF5191-A441-5B87-94EF-8EFCDD6D837D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "installer", "installer", "{52FF8AC8-45A6-5477-8CCD-895873D0928C}"
 	ProjectSection(SolutionItems) = preProject
-		installer\Build-ArcMcpSetup.ps1 = installer\Build-ArcMcpSetup.ps1
+		installer\Build-ARCMCPSetup.ps1 = installer\Build-ARCMCPSetup.ps1
 		installer\README.txt = installer\README.txt
-		installer\Uninstall-ArcMcp.ps1 = installer\Uninstall-ArcMcp.ps1
+		installer\Uninstall-ARCMCP.ps1 = installer\Uninstall-ARCMCP.ps1
 		README.md = README.md
 	EndProjectSection
 EndProject

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>ARC MCP</Name>
+    <Assembly>ARCMCP\ARCMCP.Plugin.dll</Assembly>
+    <FullClassName>ARCMCP.Plugin.ARCMCPApp</FullClassName>
+    <AddInId>7326CD31-57CD-4CA8-92F1-43006C60C9EA</AddInId>
+    <VendorId>ARCHCM</VendorId>
+    <VendorDescription>ARC Ho Chi Minh - ARC MCP (based on RevitCortex, MIT)</VendorDescription>
+  </AddIn>
+  <ManifestSettings>
+    <UseRevitContext>False</UseRevitContext>
+    <ContextName>ARCMCP_Isolated</ContextName>
+    <UseAllContextsForDependencyResolution>False</UseAllContextsForDependencyResolution>
+  </ManifestSettings>
+</RevitAddIns>

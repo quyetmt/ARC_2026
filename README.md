@@ -1,9 +1,46 @@
 # ARC2026
 
+Solution gồm 2 phần:
+
+- **ARC MCP** (`src/ARCMCP.*`): add-in nối Revit 2022–2027 với AI (Claude, ChatGPT, Grok…) qua MCP.
+  Fork từ RevitCortex v1.0.50 (MIT, Luigi Dattilo; xem `src/LICENSE-RevitCortex.txt`).
+- **ARC2026** (`ARC2026/`): template add-in modeless WPF + MVVM.
+
+## ARC MCP
+
+| Project | Vai trò |
+|---|---|
+| `ARCMCP.Core` | settings, session, audit log, registry các file đang mở (`~/.arc-mcp/instances`) |
+| `ARCMCP.Plugin` | add-in Revit: ribbon **ARC MCP**, mỗi file Revit một server TCP riêng |
+| `ARCMCP.Tools` | ~290 tool Revit (giống RevitCortex) |
+| `ARCMCP.Server` | MCP server (stdio) cho app AI; lệnh `register` / `unregister` |
+| `ARCMCP.Setup` | bộ cài 1 file `ARC-MCP-Setup-<version>.exe` |
+| `ARCMCP.Tests` | test (xUnit, chạy ở cấu hình Revit2026) |
+
+Khác RevitCortex gốc (chạy song song được với RevitCortex):
+
+- **Mỗi file Revit một port**: mở file là server tự bật, lấy port trống đầu tiên trong dải 8100–8199
+  (đổi dải trong Settings). Port bận thì tự lấy port kế tiếp. Đóng file thì server của file đó tắt.
+- AI làm việc với **file đang active**; tool `list_revit_documents` / `select_revit_document` để chọn file khác.
+- **send_code_to_revit chạy ẩn**, không hộp thoại; vẫn ghi `~/.arc-mcp/audit.jsonl` và lưu script vào `~/.arc-mcp/scripts`.
+- Tên MCP `arc-mcp`, thư mục cấu hình `~/.arc-mcp`, AddInId riêng, icon theo bộ nhận diện ARC HCM.
+- Hỗ trợ thêm **Revit 2022**. Revit 2027 cài vào `C:\Program Files\Autodesk\Revit\Addins\2027` (isolated context `ARCMCP_Isolated`).
+- Bỏ phần tự kiểm tra cập nhật và nút gửi log về tác giả gốc.
+
+Build bộ cài (cần Revit 2027 trên máy build vì bản 2027 compile theo API 27.2 đã cài):
+
+```powershell
+.\installer\Build-ARCMCPSetup.ps1    # -> artifacts\ARC-MCP-Setup-<version>.exe
+```
+
+Cách cài và các app AI được cấu hình tự động: xem `installer/README.txt`.
+
+## ARC2026 template
+
 Revit add-in (modeless WPF + MVVM) cho Revit 2022, 2024, 2025, 2026, 2027.
 Tạo từ template `Templates/ModelessWpfMvvm` của repo WpfControlLibrary202506.
 
-## Cấu trúc
+### Cấu trúc
 
 ```
 ARC2026.sln
@@ -24,7 +61,7 @@ ARC2026/
 Cửa sổ modeless không gọi Revit API trực tiếp: ViewModel tạo `RevitRequest`, raise `ExternalEvent`,
 và mọi thao tác với model chạy trong `RevitExternalEventHandler.Execute` (bọc trong `Transaction` khi sửa model).
 
-## Bắt đầu viết tool
+### Bắt đầu viết tool
 
 Tìm `TODO:` trong project và thay:
 
@@ -33,7 +70,7 @@ Tìm `TODO:` trong project và thay:
 - `MainViewModel.cs` → property/command
 - `MainWindow.xaml` → binding giao diện
 
-## Build
+### Build
 
 Chọn Configuration trong Visual Studio (Revit2022 … Revit2027), hoặc dòng lệnh:
 
@@ -57,7 +94,7 @@ Output: `ARC2026\bin\<Configuration>\ARC2026.dll`. Revit API lấy từ `C:\Prog
 
 Code giữ ở C# 7.3 (không dùng record, `init`, range…) để build được cho net48.
 
-## Cài vào Revit
+### Cài vào Revit
 
 ```
 %AppData%\Autodesk\Revit\Addins\<version>\ARC2026.addin

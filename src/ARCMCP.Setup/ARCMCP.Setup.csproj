@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ARC MCP single-file installer. .NET Framework 4.8 so it runs on any
+       Windows 10/11 machine without installing a runtime. The payload (plugins
+       for Revit 2022-2027, MCP server, manifests) is embedded as payload.zip by
+       installer\Build-ARCMCPSetup.ps1. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>ARC-MCP-Setup</AssemblyName>
+    <RootNamespace>ARCMCP.Setup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Configurations>Revit2022;Revit2023;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>1.0.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>ARC MCP</Product>
+    <Company>ARC Ho Chi Minh</Company>
+    <Description>ARC MCP installer for Revit 2022-2027</Description>
+    <PayloadZip Condition="'$(PayloadZip)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\payload.zip</PayloadZip>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" Condition="Exists('$(PayloadZip)')" />
+  </ItemGroup>
+</Project>
