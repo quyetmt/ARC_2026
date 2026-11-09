@@ -1,0 +1,127 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Configurations>Revit2022;Revit2023;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ArcMcp.Plugin</RootNamespace>
+    <AssemblyName>ArcMcp.Plugin</AssemblyName>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <!-- Revit 2023 -->
+  <!-- Revit 2022 (ARC MCP addition: RevitCortex upstream starts at 2023) -->
+  <PropertyGroup Condition="$(Configuration.Contains('2022'))">
+    <RevitVersion>2022</RevitVersion>
+    <RevitApiPackageVersion>2022.*</RevitApiPackageVersion>
+    <TargetFramework>net48</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT2022</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(Configuration.Contains('2023'))">
+    <RevitVersion>2023</RevitVersion>
+    <RevitApiPackageVersion>2023.1.90</RevitApiPackageVersion>
+    <TargetFramework>net48</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT2023_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Revit 2024 -->
+  <PropertyGroup Condition="$(Configuration.Contains('2024'))">
+    <RevitVersion>2024</RevitVersion>
+    <RevitApiPackageVersion>2024.3.40</RevitApiPackageVersion>
+    <TargetFramework>net48</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT2023_OR_GREATER;REVIT2024_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Revit 2025 -->
+  <PropertyGroup Condition="$(Configuration.Contains('2025'))">
+    <RevitVersion>2025</RevitVersion>
+    <RevitApiPackageVersion>2025.4.50</RevitApiPackageVersion>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT2023_OR_GREATER;REVIT2024_OR_GREATER;REVIT2025_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Revit 2026 -->
+  <PropertyGroup Condition="$(Configuration.Contains('2026'))">
+    <RevitVersion>2026</RevitVersion>
+    <RevitApiPackageVersion>2026.4.10</RevitApiPackageVersion>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT2023_OR_GREATER;REVIT2024_OR_GREATER;REVIT2025_OR_GREATER;REVIT2026_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Revit 2027 -->
+  <PropertyGroup Condition="$(Configuration.Contains('2027'))">
+    <RevitVersion>2027</RevitVersion>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);REVIT2023_OR_GREATER;REVIT2024_OR_GREATER;REVIT2025_OR_GREATER;REVIT2026_OR_GREATER;REVIT2027_OR_GREATER</DefineConstants>
+    <Revit2027InstallDir Condition="'$(Revit2027InstallDir)' == ''">$(ProgramW6432)\Autodesk\Revit 2027</Revit2027InstallDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiPackageVersion)" Condition="'$(RevitVersion)' != '2027'" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiPackageVersion)" Condition="'$(RevitVersion)' != '2027'" />
+    <!-- Microsoft Identity Client for Power BI Live device-code auth.
+         4.62 supports both net48 (with netstandard2.0 surface) and net8. -->
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.62.0" />
+  </ItemGroup>
+
+  <!-- Revit 2027.2 increments the API assembly identity to 27.2.0.0. Compile
+       against the host installation instead of the 27.1 reference package so
+       the add-in has the exact same RevitAPI/RevitAPIUI identity as Revit. -->
+  <ItemGroup Condition="'$(RevitVersion)' == '2027'">
+    <Reference Include="RevitAPI">
+      <HintPath>$(Revit2027InstallDir)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(Revit2027InstallDir)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateRevit2027References" BeforeTargets="ResolveReferences" Condition="'$(RevitVersion)' == '2027'">
+    <Error Condition="!Exists('$(Revit2027InstallDir)\RevitAPI.dll')" Text="Revit 2027 API not found at '$(Revit2027InstallDir)'. Set Revit2027InstallDir to the Revit 2027.2 installation folder." />
+    <Error Condition="!Exists('$(Revit2027InstallDir)\RevitAPIUI.dll')" Text="Revit 2027 UI API not found at '$(Revit2027InstallDir)'. Set Revit2027InstallDir to the Revit 2027.2 installation folder." />
+  </Target>
+
+  <!-- Roslyn Scripting for send_code_to_revit (net8+ only) -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="4.12.0" />
+  </ItemGroup>
+
+  <!-- Roslyn pulls System.Collections.Immutable / System.Reflection.Metadata 8.0, which
+       are framework-provided. The build/publish pipeline strips runtime-pack assemblies
+       from the output, and Revit's shared AssemblyLoadContext won't probe our folder for
+       them, so send_code_to_revit's Roslyn compiler fails to bind. We vendor the exact 8.0
+       copies (runtime-deps\) and copy them into the output AFTER Build and AFTER Publish
+       (so the publish trimming can't remove them); ArcMcpApp's AssemblyResolve handler
+       then serves them past the shared ALC. net8 only (R25/R26). -->
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net8'))">
+    <VendoredRoslynDep Include="$(MSBuildProjectDirectory)\runtime-deps\*.dll" />
+  </ItemGroup>
+  <Target Name="CopyVendoredRoslynDepsAfterBuild" AfterTargets="Build" Condition="$(TargetFramework.StartsWith('net8'))">
+    <Copy SourceFiles="@(VendoredRoslynDep)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" />
+  </Target>
+  <Target Name="CopyVendoredRoslynDepsAfterPublish" AfterTargets="Publish" Condition="$(TargetFramework.StartsWith('net8'))">
+    <Copy SourceFiles="@(VendoredRoslynDep)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" />
+  </Target>
+
+  <!-- ZipArchive + HttpClient live in separate assemblies on net48 -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="Microsoft.CSharp" />
+    <!-- DPAPI (ProtectedData) is in a separate package on net48; net8 has it built-in. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArcMcp.Core\ArcMcp.Core.csproj" />
+  </ItemGroup>
+</Project>

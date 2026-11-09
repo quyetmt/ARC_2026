@@ -1,0 +1,9 @@
+<Project>
+  <!-- Revit 2027 builds (net10.0-windows): point MSBuild at the machine Windows SDK.
+       Without an explicit path MSBuild probes the protected per-user Microsoft SDKs
+       folder before the machine SDK. -->
+  <PropertyGroup Condition="$(Configuration.Contains('2027'))">
+    <TargetPlatformSdkPath Condition="'$(TargetPlatformSdkPath)' == '' And Exists('C:\Program Files (x86)\Windows Kits\10\')">C:\Program Files (x86)\Windows Kits\10\</TargetPlatformSdkPath>
+    <TargetPlatformDisplayName>Windows</TargetPlatformDisplayName>
+  </PropertyGroup>
+</Project>
