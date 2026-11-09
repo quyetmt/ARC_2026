@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>ARC2026</Name>
+    <!--
+      Relative to this .addin file. Deploy layout:
+        %AppData%\Autodesk\Revit\Addins\<version>\ARC2026.addin
+        %AppData%\Autodesk\Revit\Addins\<version>\ARC2026\ARC2026.dll
+    -->
+    <Assembly>ARC2026\ARC2026.dll</Assembly>
+    <FullClassName>ARC2026.App</FullClassName>
+    <AddInId>5E6884D1-6653-4511-BFA8-F94E201079AC</AddInId>
+    <VendorId>ARCHCM</VendorId>
+    <VendorDescription>ARC Ho Chi Minh</VendorDescription>
+  </AddIn>
+</RevitAddIns>

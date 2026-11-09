@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      One project builds every supported Revit host:
+      - Revit 2022/2024:      .NET Framework 4.8
+      - Revit 2025.5/2026/2027: .NET 10
+      Revit 2025.5 moved to .NET 10 (its RevitAPI.dll references System.Runtime 10.0),
+      so a net8.0 build fails with CS1705 against the 2025.5 API.
+    -->
+    <TargetFramework Condition="'$(Configuration)' == 'Revit2022' Or '$(Configuration)' == 'Revit2024'">net48</TargetFramework>
+    <TargetFramework Condition="'$(Configuration)' == 'Revit2025' Or '$(Configuration)' == 'Revit2026' Or '$(Configuration)' == 'Revit2027'">net10.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <AssemblyName>ARC2026</AssemblyName>
+    <RootNamespace>ARC2026</RootNamespace>
+    <Configurations>Revit2022;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
+    <Platforms>AnyCPU;x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion Condition="'$(TargetFramework)' == 'net48'">7.3</LangVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RevitApiVersion>2024</RevitApiVersion>
+    <!-- Prefer the installed Windows 10 SDK; automatic discovery is used when it is absent. -->
+    <TargetPlatformSdkPath Condition="'$(TargetPlatformSdkPath)' == '' And Exists('C:\Program Files (x86)\Windows Kits\10\')">C:\Program Files (x86)\Windows Kits\10\</TargetPlatformSdkPath>
+    <!-- Prevent .NET desktop builds from probing the obsolete per-user Windows 7 SDK location. -->
+    <TargetPlatformMoniker Condition="'$(TargetFramework)' != 'net48'">Windows,Version=7.0</TargetPlatformMoniker>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' != 'net48'">7.0</SupportedOSPlatformVersion>
+    <TargetPlatformDisplayName>Windows</TargetPlatformDisplayName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2022'">
+    <RevitApiVersion>2022</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2022</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2024'">
+    <DefineConstants>$(DefineConstants);REVIT2024</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2025'">
+    <RevitApiVersion>2025</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2025</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2026'">
+    <RevitApiVersion>2026</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2026</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Revit2027'">
+    <RevitApiVersion>2027</RevitApiVersion>
+    <DefineConstants>$(DefineConstants);REVIT2027</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>C:\Program Files\Autodesk\Revit $(RevitApiVersion)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>C:\Program Files\Autodesk\Revit $(RevitApiVersion)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
