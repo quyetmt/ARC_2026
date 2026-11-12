@@ -15,7 +15,7 @@
     <Configurations>Revit2022;Revit2023;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>ARC MCP</Product>
     <Company>ARC Ho Chi Minh</Company>

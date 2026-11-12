@@ -119,18 +119,64 @@ public class TransactionFailureHandlingSourceTests
     /// The send_code_to_revit executors run user-provided C# inside a Revit
     /// transaction; without a preprocessor a warning at Commit() freezes the bridge,
     /// and an unchecked Commit()/Assimilate() reports a Revit rollback as success.
-    /// Both the net8 (Roslyn) and net48 (CodeDom) executors must adopt the pattern.
+    /// Both executors (Roslyn net8+, CodeDom net48) delegate to ScriptExecution, which
+    /// attaches the script's own failure policy (failureHandling) as the preprocessor.
+    /// The policy's behaviour is covered by ScriptFailureHandlingSimulationTests.
     /// </summary>
     [Theory]
     [InlineData("CodeExecution", "RoslynExecutor.cs")]
     [InlineData("CodeExecution", "CodeDomExecutor.cs")]
-    public void CodeExecutors_AdoptTheFailurePreprocessorAndCheckCommit(string folder, string file)
+    public void CodeExecutors_RunThroughTheSharedScriptExecution(string folder, string file)
     {
         var src = ReadTool(folder, file);
-        Assert.Contains("TransactionFailureHandling.SuppressWarnings(", src);
-        Assert.Contains("TransactionStatus.Committed", src);
-        // The transaction-group path must verify Assimilate() too, not assume success.
-        Assert.Contains("Assimilate()", src);
-        Assert.Contains("TransactionStatus.Committed", src);
+        Assert.Contains("ScriptSource.Wrap(", src);
+        Assert.Contains("ScriptExecution.Run(", src);
+        // No second, diverging copy of the transaction handling in an executor.
+        Assert.DoesNotContain("new Transaction(", src);
+        Assert.DoesNotContain("TransactionFailureHandling.SuppressWarnings(", src);
+    }
+
+    [Fact]
+    public void ScriptExecution_AttachesTheFailurePolicyAndChecksCommit()
+    {
+        var src = ReadTool("CodeExecution", "ScriptExecution.cs");
+        // The policy is the transaction's preprocessor and its event safety net is installed.
+        Assert.Contains("failures.AttachTo(tx)", src);
+        Assert.Contains("failures.Watch(", src);
+        Assert.Contains("failures.Unwatch()", src);
+        // A rolled-back commit must surface as a structured failure, not silent success.
+        Assert.Contains("tx.Commit() != TransactionStatus.Committed", src);
+        Assert.Contains("txGroup.Assimilate() != TransactionStatus.Committed", src);
+        // An unknown mode must be refused, never silently treated as auto ("manual" used to be).
+        Assert.Contains("Unknown transactionMode", src);
+    }
+
+    [Theory]
+    [InlineData(null, "auto")]
+    [InlineData("", "auto")]
+    [InlineData("auto", "auto")]
+    [InlineData("AUTO", "auto")]
+    [InlineData("manual", "none")]
+    [InlineData("none", "none")]
+    [InlineData("readonly", "none")]
+    [InlineData("group", "group")]
+    [InlineData("bogus", null)]
+    public void NormalizeMode_MapsDocumentedModes_AndRejectsUnknownOnes(string? requested, string? expected)
+    {
+        // Source-level: ScriptExecution references Revit types, so it cannot be loaded here.
+        var src = ReadTool("CodeExecution", "ScriptExecution.cs");
+        var key = (requested ?? string.Empty).Trim().ToLowerInvariant();
+        var caseLabel = "case \"" + key + "\":";
+        if (expected == null)
+        {
+            Assert.DoesNotContain(caseLabel, src);
+            return;
+        }
+        Assert.Contains(caseLabel, src);
+        var start = src.IndexOf(caseLabel, System.StringComparison.Ordinal);
+        var returnAt = src.IndexOf("return Mode", start, System.StringComparison.Ordinal);
+        var returned = src.Substring(returnAt, src.IndexOf(';', returnAt) - returnAt);
+        var constant = expected == "auto" ? "ModeAuto" : expected == "none" ? "ModeNone" : "ModeGroup";
+        Assert.Equal("return " + constant, returned);
     }
 }

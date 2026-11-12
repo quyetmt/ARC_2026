@@ -30,7 +30,7 @@ public class SendCodeToRevitTool : ICortexTool
     public string Category => "Code";
     public bool RequiresDocument => true;
     public bool IsDynamic => false;
-    public string Description => "LAST RESORT: execute custom C# code in the Revit context (runs silently, logged to ~/.arc-mcp/audit.jsonl). Prefer a dedicated tool when one covers the operation. Globals: document (Document of the file bound to this port), uiDocument (UIDocument), app (Application).";
+    public string Description => "LAST RESORT: execute custom C# code in the Revit context (runs silently, logged to ~/.arc-mcp/audit.jsonl). Prefer a dedicated tool when one covers the operation. Globals: document (Document of the file bound to this port), uiDocument (UIDocument), app (Application), failureHandling (decide per failure at commit: resolve, roll back, delete warning).";
 
     public CortexResult<object> Execute(JObject input, CortexSession session)
     {
@@ -49,7 +49,12 @@ public class SendCodeToRevitTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.InvalidInput, "No active document in session");
 
         var code = input["code"]?.Value<string>();
-        var transactionMode = input["transactionMode"]?.Value<string>() ?? "auto";
+        var requestedMode = input["transactionMode"]?.Value<string>();
+        var transactionMode = ScriptExecution.NormalizeMode(requestedMode);
+        if (transactionMode == null)
+            return CortexResult<object>.Fail(CortexErrorCode.InvalidInput,
+                $"Unknown transactionMode '{requestedMode}'.",
+                suggestion: "Valid values: " + ScriptExecution.ValidModes + ".");
         var reusable = input["reusable"]?.Value<bool>() ?? false;
         var scriptName = SanitizeName(input["scriptName"]?.Value<string>() ?? "script");
 

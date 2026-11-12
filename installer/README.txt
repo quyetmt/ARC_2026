@@ -42,4 +42,15 @@ Using it
   send_code_to_revit runs without any dialog; every run is logged in
   %USERPROFILE%\.arc-mcp\audit.jsonl and the script saved in .arc-mcp\scripts.
 
+  Failures raised when a script's transaction commits (send_code_to_revit):
+  by default warnings are deleted and an error rolls the transaction back,
+  silently. A script can decide per failure with the global "failureHandling":
+    failureHandling.ResolveErrors = true;      resolve, never deletes elements
+    failureHandling.AllowDeleteElements = true; also allow the delete resolution
+    failureHandling.Handler = (accessor, failure) => FailureAction.Resolve;
+        (Resolve, Rollback, Delete, Keep, Handled, Default)
+    failureHandling.Attach(tx);                for a transaction the script opens
+  transactionMode: auto | manual (the script commits its own transactions) |
+  group | readonly. An unknown value is refused.
+
 Based on RevitCortex (MIT, Luigi Dattilo), see LICENSE-RevitCortex.txt.

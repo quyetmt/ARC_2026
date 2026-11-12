@@ -16,7 +16,11 @@ if (args.Length > 0 && (args[0].Equals("register", StringComparison.OrdinalIgnor
 var builder = Host.CreateApplicationBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
-builder.Services.AddSingleton(new RevitConnectionManager(new RevitTargetResolver()));
+// ARCMCP_INSTANCES_DIR: test hook, read the per-file server registry from another folder
+// so a smoke test can never reach a real Revit session.
+var instancesDir = Environment.GetEnvironmentVariable("ARCMCP_INSTANCES_DIR");
+builder.Services.AddSingleton(new RevitConnectionManager(
+    new RevitTargetResolver(string.IsNullOrWhiteSpace(instancesDir) ? null : instancesDir)));
 builder.Services
     .AddMcpServer(options =>
     {
