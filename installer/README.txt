@@ -37,8 +37,12 @@ Using it
   automatically when it opens. Revit ribbon: Add-Ins > ARC MCP
     MCP Switch  start/stop the server of the active file
     Settings    port range, auto start, family files, tools
-  The AI works on the file that is active in Revit. Ask it to run
-  list_revit_documents / select_revit_document to work on another open file.
+  An AI session works on ONE file: the file that was active in Revit when the
+  session sent its first command (or the one picked with select_revit_document).
+  It stays on that file when you click another Revit window or open another
+  file; if that file is closed the AI gets an error instead of being moved to
+  another file. Ask it to run list_revit_documents / select_revit_document to
+  see or change the file (select "auto" = bind to the file active right now).
   send_code_to_revit runs without any dialog; every run is logged in
   %USERPROFILE%\.arc-mcp\audit.jsonl and the script saved in .arc-mcp\scripts.
 
