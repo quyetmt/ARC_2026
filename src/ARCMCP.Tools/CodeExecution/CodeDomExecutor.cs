@@ -1,4 +1,4 @@
-// CodeDom executor for .NET Framework 4.8 (Revit 2023/2024)
+// CodeDom executor for .NET Framework 4.8 (Revit 2022/2023/2024)
 // On net8+ builds, Roslyn is used instead — this file is excluded via #if.
 #if !REVIT2025_OR_GREATER
 using System;
@@ -29,7 +29,7 @@ public static class CodeDomExecutor
         try
         {
             // Wrap user code in a class with a static method
-            var wrappedCode = WrapCode(code);
+            var wrappedCode = ScriptSource.Wrap(code);
 
             // Compile
             var provider = new CSharpCodeProvider();
@@ -65,74 +65,17 @@ public static class CodeDomExecutor
                 foreach (CompilerError err in compileResult.Errors)
                 {
                     if (!err.IsWarning)
-                        errors.Add($"Line {err.Line - CountPrefixLines()}: {err.ErrorText}");
+                        errors.Add($"Line {err.Line - ScriptSource.PrefixLines}: {err.ErrorText}");
                 }
                 return CortexResult<object>.Fail(
                     CortexErrorCode.InvalidInput,
                     $"Compilation error:\n{string.Join("\n", errors)}",
-                    suggestion: "Check C# syntax. Globals: document (Document), uiDocument (UIDocument), app (Application).");
+                    suggestion: "Check C# syntax (Revit 2022-2024 scripts are compiled as C# 5). Globals: document (Document), uiDocument (UIDocument), app (Application), failureHandling.");
             }
 
-            // Execute
-            var assembly = compileResult.CompiledAssembly;
-            var type = assembly.GetType("ARCMCP.DynamicScript.ScriptRunner");
-            var method = type!.GetMethod("Run", BindingFlags.Public | BindingFlags.Static);
-
-            object result;
-
-            if (transactionMode == "none")
-            {
-                result = method!.Invoke(null, new object[] { globals.document, globals.uiDocument, globals.app });
-            }
-            else if (transactionMode == "group")
-            {
-                using var txGroup = new TransactionGroup(globals.document, "ARCMCP: Script Group");
-                txGroup.Start();
-                try
-                {
-                    result = method!.Invoke(null, new object[] { globals.document, globals.uiDocument, globals.app });
-                    if (txGroup.GetStatus() == TransactionStatus.Started
-                        && txGroup.Assimilate() != TransactionStatus.Committed)
-                    {
-                        return CortexResult<object>.Fail(
-                            CortexErrorCode.TransactionFailed,
-                            "Revit rolled back the script transaction group on commit.",
-                            suggestion: "The script triggered a Revit error during commit. Fix the reported model errors and retry.");
-                    }
-                }
-                catch
-                {
-                    if (txGroup.GetStatus() == TransactionStatus.Started)
-                        txGroup.RollBack();
-                    throw;
-                }
-            }
-            else
-            {
-                using var tx = new Transaction(globals.document, "ARCMCP: Script");
-                var txFailures = Utilities.TransactionFailureHandling.SuppressWarnings(tx);
-                tx.Start();
-                try
-                {
-                    result = method!.Invoke(null, new object[] { globals.document, globals.uiDocument, globals.app });
-                    if (tx.GetStatus() == TransactionStatus.Started
-                        && tx.Commit() != TransactionStatus.Committed)
-                    {
-                        return CortexResult<object>.Fail(
-                            CortexErrorCode.TransactionFailed,
-                            $"Revit rolled back the script transaction: {Utilities.TransactionFailureHandling.Describe(txFailures)}",
-                            suggestion: "The script triggered a Revit error during commit. Fix the reported model errors and retry.");
-                    }
-                }
-                catch
-                {
-                    if (tx.GetStatus() == TransactionStatus.Started)
-                        tx.RollBack();
-                    throw;
-                }
-            }
-
-            return CortexResult<object>.Ok(SerializeResult(result));
+            // Execute (transaction mode + failure policy shared with the Roslyn executor)
+            return ScriptExecution.Run(
+                compileResult.CompiledAssembly, globals, transactionMode, code, SerializeResult);
         }
         catch (TargetInvocationException ex) when (ex.InnerException != null)
         {
@@ -149,32 +92,7 @@ public static class CodeDomExecutor
         }
     }
 
-    private static int CountPrefixLines() => 12; // Number of lines before user code in WrapCode()
-
-    private static string WrapCode(string userCode)
-    {
-        var sb = new StringBuilder();
-        sb.AppendLine("using System;");
-        sb.AppendLine("using System.Linq;");
-        sb.AppendLine("using System.Collections.Generic;");
-        sb.AppendLine("using Autodesk.Revit.DB;");
-        sb.AppendLine("using Autodesk.Revit.UI;");
-        sb.AppendLine("using Newtonsoft.Json.Linq;");
-        sb.AppendLine("namespace ARCMCP.DynamicScript {");
-        sb.AppendLine("  public static class ScriptRunner {");
-        sb.AppendLine("    public static object Run(");
-        sb.AppendLine("      Autodesk.Revit.DB.Document document,");
-        sb.AppendLine("      Autodesk.Revit.UI.UIDocument uiDocument,");
-        sb.AppendLine("      Autodesk.Revit.ApplicationServices.Application app) {");
-        sb.AppendLine(userCode);
-        sb.AppendLine("      return null;");
-        sb.AppendLine("    }");
-        sb.AppendLine("  }");
-        sb.AppendLine("}");
-        return sb.ToString();
-    }
-
-    private static object SerializeResult(object result)
+    private static object SerializeResult(object? result)
     {
         if (result == null)
             return new { result = (object?)null };

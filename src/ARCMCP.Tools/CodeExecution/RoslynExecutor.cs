@@ -28,8 +28,6 @@ namespace ARCMCP.Tools.CodeExecution;
 /// </summary>
 public static class RoslynExecutor
 {
-    private static readonly int PrefixLines = 12; // lines added by WrapCode before user code
-
     private static MethodInfo? _compileMethod;
     private static readonly object _compileLock = new object();
 
@@ -40,7 +38,7 @@ public static class RoslynExecutor
     {
         try
         {
-            var wrappedCode = WrapCode(code);
+            var wrappedCode = ScriptSource.Wrap(code);
             var referencePaths = GatherReferencePaths();
 
             // Compile inside the isolated ALC (Roslyn + 8.0 deps resolved from our folder).
@@ -49,7 +47,7 @@ public static class RoslynExecutor
             try
             {
                 var compile = GetCompileMethod();
-                var args = new object?[] { wrappedCode, referencePaths.ToArray(), PrefixLines, null };
+                var args = new object?[] { wrappedCode, referencePaths.ToArray(), ScriptSource.PrefixLines, null };
                 assemblyBytes = (byte[]?)compile.Invoke(null, args);
                 compileErrors = (string[])args[3]! ?? Array.Empty<string>();
             }
@@ -66,70 +64,14 @@ public static class RoslynExecutor
                 return CortexResult<object>.Fail(
                     CortexErrorCode.InvalidInput,
                     $"Compilation error:\n{string.Join("\n", compileErrors)}",
-                    suggestion: "Globals: document (Document), uiDocument (UIDocument), app (Application). Use explicit 'return'.");
+                    suggestion: "Globals: document (Document), uiDocument (UIDocument), app (Application), failureHandling. Use explicit 'return'.");
             }
 
             // Load + run the emitted assembly in the DEFAULT ALC so the script's Revit API
             // types are identical to the live document/globals passed in below.
+            // (transaction mode + failure policy shared with the CodeDom executor)
             var assembly = Assembly.Load(assemblyBytes);
-            var type = assembly.GetType("ARCMCP.DynamicScript.ScriptRunner")!;
-            var method = type.GetMethod("Run", BindingFlags.Public | BindingFlags.Static)!;
-
-            object? result;
-
-            if (transactionMode == "none")
-            {
-                result = method.Invoke(null, new object[] { globals.document, globals.uiDocument, globals.app });
-            }
-            else if (transactionMode == "group")
-            {
-                using var txGroup = new TransactionGroup(globals.document, "ARCMCP: Script Group");
-                txGroup.Start();
-                try
-                {
-                    result = method.Invoke(null, new object[] { globals.document, globals.uiDocument, globals.app });
-                    if (txGroup.GetStatus() == TransactionStatus.Started
-                        && txGroup.Assimilate() != TransactionStatus.Committed)
-                    {
-                        return CortexResult<object>.Fail(
-                            CortexErrorCode.TransactionFailed,
-                            "Revit rolled back the script transaction group on commit.",
-                            suggestion: "The script triggered a Revit error during commit. Fix the reported model errors and retry.");
-                    }
-                }
-                catch
-                {
-                    if (txGroup.GetStatus() == TransactionStatus.Started)
-                        txGroup.RollBack();
-                    throw;
-                }
-            }
-            else
-            {
-                using var tx = new Transaction(globals.document, "ARCMCP: Script");
-                var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
-                tx.Start();
-                try
-                {
-                    result = method.Invoke(null, new object[] { globals.document, globals.uiDocument, globals.app });
-                    if (tx.GetStatus() == TransactionStatus.Started
-                        && tx.Commit() != TransactionStatus.Committed)
-                    {
-                        return CortexResult<object>.Fail(
-                            CortexErrorCode.TransactionFailed,
-                            $"Revit rolled back the script transaction: {TransactionFailureHandling.Describe(txFailures)}",
-                            suggestion: "The script triggered a Revit error during commit. Fix the reported model errors and retry.");
-                    }
-                }
-                catch
-                {
-                    if (tx.GetStatus() == TransactionStatus.Started)
-                        tx.RollBack();
-                    throw;
-                }
-            }
-
-            return CortexResult<object>.Ok(SerializeResult(result));
+            return ScriptExecution.Run(assembly, globals, transactionMode, code, SerializeResult);
         }
         catch (TargetInvocationException ex) when (ex.InnerException != null)
         {
@@ -210,29 +152,6 @@ public static class RoslynExecutor
 
             return null; // defer to the default ALC
         }
-    }
-
-    private static string WrapCode(string userCode)
-    {
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("using System;");
-        sb.AppendLine("using System.Linq;");
-        sb.AppendLine("using System.Collections.Generic;");
-        sb.AppendLine("using Autodesk.Revit.DB;");
-        sb.AppendLine("using Autodesk.Revit.UI;");
-        sb.AppendLine("using Newtonsoft.Json.Linq;");
-        sb.AppendLine("namespace ARCMCP.DynamicScript {");
-        sb.AppendLine("  public static class ScriptRunner {");
-        sb.AppendLine("    public static object Run(");
-        sb.AppendLine("      Autodesk.Revit.DB.Document document,");
-        sb.AppendLine("      Autodesk.Revit.UI.UIDocument uiDocument,");
-        sb.AppendLine("      Autodesk.Revit.ApplicationServices.Application app) {");
-        sb.AppendLine(userCode);
-        sb.AppendLine("      return null;");
-        sb.AppendLine("    }");
-        sb.AppendLine("  }");
-        sb.AppendLine("}");
-        return sb.ToString();
     }
 
     /// <summary>

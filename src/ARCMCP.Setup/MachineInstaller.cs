@@ -131,7 +131,8 @@ namespace ARCMCP.Setup
                 int files = ExtractFolder(zip, $"plugins/{version}/", stage);
                 if (files == 0) throw new InvalidOperationException("payload has no files for this version");
 
-                if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
+                if (Directory.Exists(target) && !TryRemoveDirectory(target))
+                    throw new IOException("the ARCMCP folder is in use (is this Revit version running?); nothing was changed");
                 Directory.Move(stage, target);
 
                 var manifestEntry = version >= 2027 ? "manifests/ARCMCP.R27.addin" : "manifests/ARCMCP.addin";
@@ -152,23 +153,25 @@ namespace ARCMCP.Setup
             var serverRoot = Path.Combine(InstallRoot, "Server");
             var target = Path.Combine(serverRoot, Version);
 
-            // A running copy (an AI app keeps the server alive) locks its files:
-            // install next to it instead and point every client at the new copy.
-            if (Directory.Exists(target))
-            {
-                try { Directory.Delete(target, recursive: true); }
-                catch { target = Path.Combine(serverRoot, Version + "-" + DateTime.Now.ToString("yyyyMMddHHmmss")); }
-            }
+            // A running copy (an AI app keeps the server alive) locks its files.
+            // Never delete it half-way: if it cannot be moved aside as a whole it
+            // stays intact, and the new copy goes next to it (clients are then
+            // pointed at the new copy).
+            if (Directory.Exists(target) && !TryRemoveDirectory(target))
+                target = Path.Combine(serverRoot, Version + "-" + DateTime.Now.ToString("yyyyMMddHHmmss"));
 
             int files = ExtractFolder(zip, "server/", target);
             var exe = Path.Combine(target, "ARCMCP.Server.exe");
             if (!File.Exists(exe)) throw new FileNotFoundException("ARCMCP.Server.exe missing from payload");
 
-            // Remove older server copies that are no longer in use.
+            // Remove older server copies that are no longer in use. A copy still
+            // running is left whole (TryRemoveDirectory moves it aside first) and is
+            // removed by the next install, after the AI apps restart.
             foreach (var dir in Directory.GetDirectories(serverRoot))
             {
                 if (string.Equals(dir, target, StringComparison.OrdinalIgnoreCase)) continue;
-                try { Directory.Delete(dir, recursive: true); } catch { /* still running: next install cleans it */ }
+                if (!TryRemoveDirectory(dir))
+                    _log($"MCP server: older copy still in use, kept for now: {dir}");
             }
 
             foreach (var doc in new[] { "docs/README.txt", "docs/LICENSE-RevitCortex.txt", "uninstall/Uninstall-ARCMCP.ps1" })
@@ -232,28 +235,44 @@ namespace ARCMCP.Setup
                 }
                 try
                 {
+                    if (Directory.Exists(folder) && !TryRemoveDirectory(folder))
+                        throw new IOException("the ARCMCP folder is in use (is this Revit version running?)");
                     if (File.Exists(manifest)) File.Delete(manifest);
-                    if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
                     _log($"Revit {v}: removed.");
                 }
                 catch (Exception ex) { _log($"Revit {v}: FAILED: {ex.Message}"); allOk = false; }
             }
 
-            try
+            // Server copies: each one is removed whole or not at all.
+            bool serverRemoved = true;
+            var serverRoot = Path.Combine(InstallRoot, "Server");
+            if (Directory.Exists(serverRoot))
             {
-                if (Directory.Exists(InstallRoot)) Directory.Delete(InstallRoot, recursive: true);
-                _log("MCP server: removed.");
-            }
-            catch (Exception ex)
-            {
-                _log("MCP server: not fully removed (an AI app may still be running it): " + ex.Message);
-                allOk = false;
+                foreach (var dir in Directory.GetDirectories(serverRoot))
+                {
+                    if (!TryRemoveDirectory(dir))
+                    {
+                        _log($"MCP server: in use by an AI app, kept: {dir}. Close the AI apps and uninstall again.");
+                        serverRemoved = false;
+                    }
+                }
             }
 
-            using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            if (serverRemoved)
             {
-                try { hklm.DeleteSubKeyTree(RegistryKeyPath, throwOnMissingSubKey: false); } catch { }
-                try { hklm.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false); } catch { }
+                if (Directory.Exists(InstallRoot) && !TryRemoveDirectory(InstallRoot))
+                    _log("Install folder could not be removed: " + InstallRoot);
+                _log("MCP server: removed.");
+                using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+                {
+                    try { hklm.DeleteSubKeyTree(RegistryKeyPath, throwOnMissingSubKey: false); } catch { }
+                    try { hklm.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false); } catch { }
+                }
+            }
+            else
+            {
+                // Keep the Apps & features entry so the uninstall can be run again.
+                allOk = false;
             }
             return allOk;
         }
@@ -273,6 +292,29 @@ namespace ARCMCP.Setup
         }
 
         // ------------------------------------------------------------------ helpers
+
+        /// <summary>
+        /// Removes a folder whole or not at all. Windows refuses to rename a folder
+        /// while any file inside it is open (a running ARCMCP.Server.exe, a DLL loaded
+        /// by Revit), so the folder is first moved aside: if that fails it is in use
+        /// and is left untouched. Deleting the moved-aside copy afterwards cannot hurt
+        /// a running program; a leftover ".delete-" folder is removed on the next run.
+        /// </summary>
+        internal static bool TryRemoveDirectory(string dir)
+        {
+            if (!Directory.Exists(dir)) return true;
+            var trash = dir.TrimEnd(Path.DirectorySeparatorChar) + ".delete-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            try
+            {
+                Directory.Move(dir, trash);
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+
+            try { Directory.Delete(trash, recursive: true); }
+            catch { /* only the moved-aside copy is left; cleaned up next time */ }
+            return true;
+        }
 
         /// <summary>
         /// Entry name with '/' separators. Zips made by Windows PowerShell 5.1

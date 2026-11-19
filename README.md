@@ -21,8 +21,16 @@ Khác RevitCortex gốc (chạy song song được với RevitCortex):
 
 - **Mỗi file Revit một port**: mở file là server tự bật, lấy port trống đầu tiên trong dải 8100–8199
   (đổi dải trong Settings). Port bận thì tự lấy port kế tiếp. Đóng file thì server của file đó tắt.
-- AI làm việc với **file đang active**; tool `list_revit_documents` / `select_revit_document` để chọn file khác.
+- **Mỗi phiên AI bám vào một file** (từ 1.0.4): file được chọn bằng `select_revit_document`, nếu không thì là file đang active lúc phiên gửi lệnh đầu tiên.
+  Phiên không tự nhảy sang file khác khi người dùng bấm sang cửa sổ Revit khác hoặc mở thêm file. File đó đóng thì lệnh báo lỗi `RevitDocumentClosed`,
+  không âm thầm chuyển sang file còn lại. `list_revit_documents` cho biết phiên đang bám file nào; `select_revit_document "auto"` để bám lại theo file đang active.
 - **send_code_to_revit chạy ẩn**, không hộp thoại; vẫn ghi `~/.arc-mcp/audit.jsonl` và lưu script vào `~/.arc-mcp/scripts`.
+- **Script tự quyết cách xử lý lỗi lúc commit** qua biến `failureHandling` (từ 1.0.3). Mặc định: xóa warning, gặp error thì rollback im lặng.
+  - `failureHandling.ResolveErrors = true;`: Resolve bằng cách không xóa phần tử (vd. unjoin). Thêm `AllowDeleteElements = true` nếu cho phép xóa.
+  - `failureHandling.Handler = (accessor, failure) => FailureAction.Resolve;`: quyết theo từng lỗi (`Resolve`, `Rollback`, `Delete`, `Keep`, `Handled`, `Default`).
+  - `failureHandling.Attach(tx)`: dùng cùng chính sách cho transaction script tự mở.
+  - Script tự đăng ký `app.FailuresProcessing` thì handler của nó được chạy trước khi ARC rollback.
+- `transactionMode`: `auto` | `manual` (script tự mở/commit transaction) | `group` | `readonly`. Giá trị lạ bị từ chối, không còn âm thầm chạy như `auto`.
 - Tên MCP `arc-mcp`, thư mục cấu hình `~/.arc-mcp`, AddInId riêng, icon theo bộ nhận diện ARC HCM.
 - Hỗ trợ thêm **Revit 2022**. Revit 2027 cài vào `C:\Program Files\Autodesk\Revit\Addins\2027` (isolated context `ARCMCP_Isolated`).
 - Bỏ phần tự kiểm tra cập nhật và nút gửi log về tác giả gốc.

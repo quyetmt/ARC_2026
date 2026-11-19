@@ -130,8 +130,8 @@ public sealed class RevitBridge : IDisposable
 /// <summary>
 /// Manages a per-request TCP connection to the Revit plugin.
 /// Serializes access (only one command at a time, like the TS mutex).
-/// ARC MCP: the port is resolved on every call, so each call reaches the Revit
-/// file that is active (or the one picked with select_revit_document).
+/// ARC MCP: the port is resolved on every call through <see cref="RevitTargetResolver"/>:
+/// the session stays on the file it is bound to and never follows the user to another one.
 /// </summary>
 public sealed class RevitConnectionManager
 {
@@ -156,7 +156,8 @@ public sealed class RevitConnectionManager
         await _mutex.WaitAsync(ct);
         try
         {
-            var (target, error) = Resolver.Resolve();
+            var resolution = Resolver.ResolveForCommand();
+            var target = resolution.Target;
             if (target == null)
             {
                 return new JObject
@@ -164,14 +165,20 @@ public sealed class RevitConnectionManager
                     ["success"] = false,
                     ["error"] = new JObject
                     {
-                        ["code"] = "NoRevitDocument",
-                        ["message"] = error,
+                        ["code"] = resolution.ErrorCode ?? "NoRevitDocument",
+                        ["message"] = resolution.Error,
                     }
                 };
             }
 
             using var bridge = new RevitBridge(port: target.Port, commandTimeoutSeconds: commandTimeoutSeconds);
-            return await bridge.SendCommandAsync(method, parameters, ct);
+            var result = await bridge.SendCommandAsync(method, parameters, ct);
+
+            // Tell the AI once which file this session got bound to (only when it matters:
+            // several files open, or the bound file was reopened).
+            if (resolution.Note != null && result is JObject json && json["arcMcpNote"] == null)
+                json["arcMcpNote"] = resolution.Note;
+            return result;
         }
         finally
         {
