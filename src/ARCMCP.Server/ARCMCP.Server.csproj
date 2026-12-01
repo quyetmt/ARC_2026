@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
-    <Version>1.0.4</Version>
+    <Version>1.0.5</Version>
     <Product>ARC MCP</Product>
     <Company>ARC Ho Chi Minh</Company>
   </PropertyGroup>

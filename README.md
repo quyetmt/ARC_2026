@@ -35,13 +35,30 @@ Khác RevitCortex gốc (chạy song song được với RevitCortex):
 - Hỗ trợ thêm **Revit 2022**. Revit 2027 cài vào `C:\Program Files\Autodesk\Revit\Addins\2027` (isolated context `ARCMCP_Isolated`).
 - Bỏ phần tự kiểm tra cập nhật và nút gửi log về tác giả gốc.
 
-Build bộ cài (cần Revit 2027 trên máy build vì bản 2027 compile theo API 27.2 đã cài):
+Build bộ cài (cần Revit 2027 trên máy build vì bản 2027 compile theo API 27.2 đã cài). **Luôn build cả hai bộ:**
 
 ```powershell
-.\installer\Build-ARCMCPSetup.ps1    # -> artifacts\ARC-MCP-Setup-<version>.exe
+.\installer\Build-AllEditions.ps1    # -> artifacts\ARC-MCP-Setup-<version>.exe + artifacts\TMQ-MCP-Setup-<version>.exe
 ```
 
 Cách cài và các app AI được cấu hình tự động: xem `installer/README.txt`.
+
+## Hai bộ từ một nguồn: ARC MCP và TMQ MCP
+
+Repo chỉ có **một** bộ mã nguồn (`src/`, `installer/`). Bộ TMQ MCP được sinh ra từ chính nguồn đó, nên sửa một lần là cả hai cùng nhận.
+
+| Bộ | Định nghĩa | File cài | Tên MCP | Dữ liệu | Port mặc định |
+|---|---|---|---|---|---|
+| ARC MCP | chính là `src/` | `ARC-MCP-Setup-<ver>.exe` | `arc-mcp` | `~/.arc-mcp` | 8100–8199 |
+| TMQ MCP | `brands/TMQMCP/brand.json` + `overrides/` | `TMQ-MCP-Setup-<ver>.exe` | `tmq-mcp` | `~/.tmq-mcp` | 8200–8299 |
+
+- Sửa lỗi hay thêm tính năng: chỉ sửa trong `src/`, rồi chạy `Build-AllEditions.ps1` (build + test từng bộ). Không phát hành lẻ một bộ.
+- `installer/New-Edition.ps1 -Edition TMQMCP` chép nguồn ra thư mục tạm **ngoài repo**, đổi tên theo `brand.json`, chép đè các file trong `overrides/`
+  (ví dụ icon riêng `IconFactory.Brand.cs`), rồi **dừng nếu còn sót tên bị cấm** trong nguồn đã sinh hoặc trong file đã build.
+- Bộ TMQ không được mang bất kỳ tên nào của ARC: tên file, namespace, registry, thư mục cài, văn bản, icon, đường dẫn build.
+- Hai bộ cài song song được trên cùng máy và cùng Revit: khác AddInId, tên assembly, registry, thư mục cài, thư mục dữ liệu, tên MCP và dải port.
+- Icon: phần dùng chung ở `IconFactory.cs`; phần mang dấu hiệu riêng của từng bộ ở `IconFactory.Brand.cs`.
+- Thêm một bộ mới: tạo `brands/<TÊN>/brand.json` (chép từ TMQMCP, đổi tên, GUID, dải port) và file icon trong `overrides/`.
 
 ## ARC2026 template
 

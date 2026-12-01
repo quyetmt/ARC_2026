@@ -225,7 +225,7 @@ app.FailuresProcessing += handler;
 ";
 
     [Fact]
-    public void OwnEventHandler_RunsBeforeArcDecides_AndItsResolutionIsCommitted()
+    public void OwnEventHandler_RunsBeforeTheAddInDecides_AndItsResolutionIsCommitted()
     {
         // The reported bug: this handler never ran because ARC rolled back first.
         var sim = Build(OwnEventHandler + "return null;");
@@ -264,7 +264,7 @@ return null;");
     }
 
     [Fact]
-    public void OwnEventHandler_WithoutTheSafetyNet_ArcRollsBackInsteadOfDeferring()
+    public void OwnEventHandler_WithoutTheSafetyNet_TheAddInRollsBackInsteadOfDeferring()
     {
         // If ARC could not subscribe its safety net, deferring could end in Revit's modal dialog.
         var sim = Build(OwnEventHandler + "return null;");
