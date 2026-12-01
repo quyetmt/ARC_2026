@@ -1,0 +1,28 @@
+{
+  "id": "TMQMCP",
+  "displayName": "TMQ MCP",
+  "setupName": "TMQ-MCP-Setup",
+  "description": "Second edition of the add-in, generated from the same source as ARC MCP. Nothing in its files, names or texts may refer to ARC.",
+  "replace": [
+    { "from": "ARC Ho Chi Minh", "to": "TMQ" },
+    { "from": "ARC HCM", "to": "TMQ" },
+    { "from": "ARCHCM", "to": "TMQ" },
+    { "from": "ARCMCP", "to": "TMQMCP" },
+    { "from": "ARC MCP", "to": "TMQ MCP" },
+    { "from": "ARC-MCP", "to": "TMQ-MCP" },
+    { "from": "arc-mcp", "to": "tmq-mcp" },
+    { "from": "arcmcp", "to": "tmqmcp" },
+    { "from": "7326CD31-57CD-4CA8-92F1-43006C60C9EA", "to": "44C92125-AA06-43BC-9AC4-CAAD64EA2075" },
+    { "from": "7326cd31-57cd-4ca8-92f1-43006c60c9ea", "to": "44c92125-aa06-43bc-9ac4-caad64ea2075" }
+  ],
+  "replaceRegex": [
+    { "pattern": "(?<![A-Za-z0-9_])ARC(?![A-Za-z0-9_])", "to": "TMQ", "why": "ARC used as a short name in texts, registry and install paths" },
+    { "pattern": "(?<![0-9])8100(?![0-9])", "to": "8200", "why": "own default port range, so both editions can run in one Revit" },
+    { "pattern": "(?<![0-9])8199(?![0-9])", "to": "8299", "why": "own default port range" }
+  ],
+  "forbidden": [
+    "ARCMCP", "ARC MCP", "ARC-MCP", "arc-mcp", "arcmcp", "ArcMcp", "ARCHCM", "ARC Ho Chi Minh", "ARC HCM", "ARC_2026", "ARC2026",
+    "7326CD31", "7326cd31", "BimBlue", "005BAC"
+  ],
+  "forbiddenRegex": [ "(?<![A-Za-z0-9_])ARC(?![A-Za-z0-9_])" ]
+}

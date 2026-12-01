@@ -17,9 +17,13 @@ public class AuditLogger
 
     public AuditLogger(string? logPath = null)
     {
-        _logPath = logPath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".arc-mcp", "audit.jsonl");
+        // ARCMCP_AUDIT_FILE: test hook, so automated tests never append to the user's real audit trail.
+        var fromEnvironment = Environment.GetEnvironmentVariable("ARCMCP_AUDIT_FILE");
+        _logPath = logPath
+            ?? (string.IsNullOrWhiteSpace(fromEnvironment) ? null : fromEnvironment)
+            ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                ".arc-mcp", "audit.jsonl");
     }
 
     /// <summary>
