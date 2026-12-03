@@ -49,6 +49,8 @@ Copy-Item (Join-Path $src 'ARCMCP.Plugin\ARCMCP.addin') (Join-Path $payload 'man
 Copy-Item (Join-Path $src 'ARCMCP.Plugin\ARCMCP.R27.addin') (Join-Path $payload 'manifests')
 Copy-Item (Join-Path $PSScriptRoot 'README.txt') (Join-Path $payload 'docs')
 Copy-Item (Join-Path $src 'LICENSE-RevitCortex.txt') (Join-Path $payload 'docs')
+Copy-Item (Join-Path $PSScriptRoot 'Dang-ky-lai-app-AI.cmd') (Join-Path $payload 'docs')
+Copy-Item (Join-Path $PSScriptRoot 'Kiem-tra-ket-noi.cmd') (Join-Path $payload 'docs')
 Copy-Item (Join-Path $PSScriptRoot 'Uninstall-ARCMCP.ps1') (Join-Path $payload 'uninstall')
 
 Write-Host '== payload.zip' -ForegroundColor Cyan
@@ -74,7 +76,8 @@ try {
     foreach ($e in $zip.Entries) { $names[$e.FullName] = $true }
     $bad = @($zip.Entries | Where-Object { $_.FullName.Contains('\') } | Select-Object -First 3 | ForEach-Object FullName)
     if ($bad.Count -gt 0) { throw "payload.zip has '\' in entry names: $($bad -join ', ')" }
-    $required = @('server/ARCMCP.Server.exe', 'manifests/ARCMCP.addin', 'manifests/ARCMCP.R27.addin', 'uninstall/Uninstall-ARCMCP.ps1')
+    $required = @('server/ARCMCP.Server.exe', 'manifests/ARCMCP.addin', 'manifests/ARCMCP.R27.addin', 'uninstall/Uninstall-ARCMCP.ps1',
+        'docs/Dang-ky-lai-app-AI.cmd', 'docs/Kiem-tra-ket-noi.cmd')
     foreach ($v in $RevitVersion) {
         $required += "plugins/$v/ARCMCP.Plugin.dll"
         $required += "plugins/$v/ARCMCP.Tools.dll"

@@ -108,7 +108,7 @@ public class ARCMCPApp : IExternalApplication
             LoadReadOnlyMode();
 
             // ARC MCP: no upstream update check / update popup (this is a fork).
-            // Register ARC MCP in this Windows user's AI clients (hidden, once per build).
+            // Register ARC MCP in this Windows user's AI clients (hidden; a no-op when nothing is new).
             ClientRegistrationBootstrap.RunInBackground();
 
             // Create the PBI action ExternalEvent (registered once at startup,

@@ -1,5 +1,9 @@
 using System.Diagnostics;
+using System.Net.NetworkInformation;
 using System.Text;
+using System.Text.RegularExpressions;
+using ARCMCP.Core.Session;
+using Microsoft.Win32;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -9,81 +13,153 @@ namespace ARCMCP.Server.Registration;
 /// ARC MCP: registers this server with every local AI client found for the
 /// current Windows user. Each client is one adapter; existing entries of other
 /// MCP servers are never touched, and every file is backed up before a change.
-///   ARCMCP.Server.exe register [--quiet]
+///   ARCMCP.Server.exe register [--quiet] [--wait] [--if-changed]
+///       --wait        if Claude Desktop is running, wait until it is closed
+///                     (a running Claude Desktop writes its old settings back)
+///       --if-changed  do nothing when neither this server nor the set of AI
+///                     clients changed since the last registration (Revit start)
 ///   ARCMCP.Server.exe unregister [--quiet]
+///   ARCMCP.Server.exe status      read-only report: AI clients, Revit files served
 /// </summary>
 public static class ClientRegistrar
 {
     public const string ServerName = "arc-mcp";
+    private const string DataFolderName = ".arc-mcp";
+    private const string RegistryKeyPath = @"SOFTWARE\ARC\ARC MCP";
+    private const string ClaudeDesktopName = "Claude Desktop";
+
+    /// <summary>Backups kept per config file. The registration can run at every Revit start, so they must not pile up.</summary>
+    internal const int BackupsKept = 10;
 
     public sealed record Outcome(string Client, string Status, string Detail);
 
-    // False under the ARCMCP_REGISTER_HOME test hook: never reach the real Claude Code CLI on PATH.
-    private static bool _searchPath = true;
+    /// <summary>The Windows profile the registration works on (a fake one under the test hook).</summary>
+    internal sealed record Profile(string Home, string AppData, string LocalAppData, bool Real)
+    {
+        public static Profile Fake(string home)
+            => new(home, Path.Combine(home, "AppData", "Roaming"), Path.Combine(home, "AppData", "Local"), Real: false);
+
+        public static Profile Current()
+        {
+            // Test hook: run against a fake profile folder instead of the real user's configs.
+            var fakeHome = Environment.GetEnvironmentVariable("ARCMCP_REGISTER_HOME");
+            if (!string.IsNullOrEmpty(fakeHome)) return Fake(fakeHome);
+            return new Profile(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                Real: true);
+        }
+    }
+
+    public static bool IsCommand(string arg)
+        => arg.Equals("register", StringComparison.OrdinalIgnoreCase)
+           || arg.Equals("unregister", StringComparison.OrdinalIgnoreCase)
+           || arg.Equals("status", StringComparison.OrdinalIgnoreCase);
 
     public static int Run(string[] args)
     {
-        var command = args[0].ToLowerInvariant();
-        var quiet = args.Any(a => a.Equals("--quiet", StringComparison.OrdinalIgnoreCase));
+        var profile = Profile.Current();
         var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "ARCMCP.Server.exe");
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-
-        // Test hook: run against a fake profile folder instead of the real user's configs.
-        var fakeHome = Environment.GetEnvironmentVariable("ARCMCP_REGISTER_HOME");
-        if (!string.IsNullOrEmpty(fakeHome))
-        {
-            home = fakeHome;
-            appData = Path.Combine(fakeHome, "AppData", "Roaming");
-            localAppData = Path.Combine(fakeHome, "AppData", "Local");
-        }
-        _searchPath = string.IsNullOrEmpty(fakeHome);
-
-        var outcomes = new List<Outcome>();
-        foreach (var adapter in Adapters(home, appData, localAppData))
-        {
-            try
-            {
-                if (!adapter.IsPresent())
-                    continue;
-                outcomes.Add(command == "unregister" ? adapter.Unregister() : adapter.Register(exe));
-            }
-            catch (Exception ex)
-            {
-                outcomes.Add(new Outcome(adapter.Name, "error", ex.Message));
-            }
-        }
-
-        WriteLog(home, command, exe, outcomes);
-        if (!quiet)
-        {
-            Console.WriteLine($"ARC MCP {command} ({ServerName} -> {exe})");
-            foreach (var o in outcomes)
-                Console.WriteLine($"  {o.Client,-16} {o.Status,-10} {o.Detail}");
-            if (outcomes.Count == 0)
-                Console.WriteLine("  No supported AI client found for this user.");
-        }
-        return outcomes.Any(o => o.Status == "error") ? 1 : 0;
+        // A fake profile never looks at the real machine's processes.
+        return Run(args, profile, exe, Console.Out, profile.Real ? ClaudeDesktop.IsRunning : () => false);
     }
 
-    private static IEnumerable<IClientAdapter> Adapters(string home, string appData, string localAppData)
+    internal static int Run(string[] args, Profile profile, string exe, TextWriter output, Func<bool> desktopRunning)
     {
-        // Claude Desktop (classic install), plus the MSIX/Store install's redirected AppData.
-        yield return new JsonAdapter("Claude Desktop", Path.Combine(appData, "Claude"),
-            "claude_desktop_config.json", "mcpServers", typeField: null);
-        var packages = Path.Combine(localAppData, "Packages");
-        if (Directory.Exists(packages))
+        var command = args[0].ToLowerInvariant();
+        bool Has(string flag) => args.Skip(1).Any(a => a.Equals(flag, StringComparison.OrdinalIgnoreCase));
+        var console = Has("--quiet") ? TextWriter.Null : output;
+
+        if (command == "status") return Status(profile, exe, output, desktopRunning);
+        bool register = command == "register";
+
+        var adapters = Adapters(profile).ToList();
+        var outcomes = new List<Outcome>();
+        var present = new List<IClientAdapter>();
+        foreach (var adapter in adapters)
         {
-            foreach (var pkg in Directory.GetDirectories(packages, "Claude_*"))
-            {
-                var dir = Path.Combine(pkg, "LocalCache", "Roaming", "Claude");
-                yield return new JsonAdapter("Claude Desktop (Store)", dir,
-                    "claude_desktop_config.json", "mcpServers", typeField: null);
-            }
+            try { if (adapter.IsPresent()) present.Add(adapter); }
+            catch (Exception ex) { outcomes.Add(new Outcome(adapter.Name, "error", ex.Message)); }
         }
 
-        yield return new ClaudeCodeAdapter(home);
+        var marker = Path.Combine(profile.Home, DataFolderName, "registered.txt");
+        var signature = Signature(exe, present);
+        if (register && Has("--if-changed") && ReadText(marker) == signature) return 0;
+
+        bool running = register && desktopRunning();
+        if (running && Has("--wait"))
+        {
+            console.WriteLine("Claude Desktop is running. Quit it completely: right-click the Claude icon in the system tray > Quit.");
+            console.WriteLine("Waiting for Claude Desktop to close...");
+            while (desktopRunning()) Thread.Sleep(2000);
+            Thread.Sleep(2000); // let it finish writing its settings
+            running = false;
+        }
+
+        foreach (var adapter in present)
+        {
+            try { outcomes.Add(register ? adapter.Register(exe) : adapter.Unregister()); }
+            catch (Exception ex) { outcomes.Add(new Outcome(adapter.Name, "error", ex.Message)); }
+        }
+
+        var notes = new List<string>();
+        var missing = adapters.Select(a => a.Name).Distinct()
+            .Where(name => present.All(p => p.Name != name)).ToList();
+        if (register && missing.Contains(ClaudeDesktopName) && ClaudeDesktop.IsInstalled(profile.LocalAppData))
+        {
+            missing.Remove(ClaudeDesktopName);
+            outcomes.Add(new Outcome(ClaudeDesktopName, "skipped",
+                "installed, but it has no data folder yet. Start Claude Desktop once, quit it, then run register again."));
+        }
+
+        bool desktopChanged = outcomes.Any(o => o.Client == ClaudeDesktopName && o.Status == "registered");
+        if (running && desktopChanged)
+            notes.Add("Claude Desktop is running and may write its old settings back. Quit it (tray icon > Quit), " +
+                      $"then run: \"{exe}\" register --wait");
+        if (register && !outcomes.Any(o => o.Status is "registered" or "unchanged"))
+            notes.Add("No AI app was configured. Start the AI app once so it creates its settings folder, quit it, then run register again.");
+
+        bool failed = outcomes.Any(o => o.Status == "error");
+        try
+        {
+            if (!register)
+            {
+                if (File.Exists(marker)) File.Delete(marker);
+            }
+            else if (!failed && !(running && desktopChanged))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(marker)!);
+                File.WriteAllText(marker, signature);
+            }
+        }
+        catch { /* the marker only saves work on the next Revit start */ }
+
+        WriteLog(profile.Home, command, exe, outcomes, missing, notes);
+        console.WriteLine($"ARC MCP {command} ({ServerName} -> {exe})");
+        foreach (var o in outcomes)
+            console.WriteLine($"  {o.Client,-16} {o.Status,-10} {o.Detail}");
+        if (outcomes.Count == 0)
+            console.WriteLine("  No supported AI client found for this user.");
+        if (register && missing.Count > 0)
+            console.WriteLine("  Not found for this user: " + string.Join(", ", missing));
+        foreach (var note in notes)
+            console.WriteLine("  NOTE: " + note);
+        return failed ? 1 : 0;
+    }
+
+    private static IEnumerable<IClientAdapter> Adapters(Profile profile)
+    {
+        var home = profile.Home;
+        var appData = profile.AppData;
+
+        // Claude Desktop: one adapter per data folder that exists (see ClaudeDesktop).
+        var desktopFolders = ClaudeDesktop.DataFolders(appData, profile.LocalAppData);
+        if (desktopFolders.Count == 0) desktopFolders.Add(Path.Combine(appData, "Claude"));
+        foreach (var dir in desktopFolders)
+            yield return new JsonAdapter(ClaudeDesktopName, dir, ClaudeDesktop.ConfigFileName, "mcpServers", typeField: null);
+
+        yield return new ClaudeCodeAdapter(home, searchPath: profile.Real);
 
         // ChatGPT: the Codex app/CLI reads ~/.codex/config.toml.
         yield return new TomlAdapter("ChatGPT Codex", Path.Combine(home, ".codex"), "config.toml", withEnabled: false);
@@ -96,15 +172,169 @@ public static class ClientRegistrar
         yield return new JsonAdapter("Gemini CLI", Path.Combine(home, ".gemini"), "settings.json", "mcpServers", typeField: null);
     }
 
-    private static void WriteLog(string home, string command, string exe, List<Outcome> outcomes)
+    /// <summary>This server build plus the AI clients present: when it is the same as last time, nothing is new.</summary>
+    private static string Signature(string exe, List<IClientAdapter> present)
+    {
+        long ticks = 0;
+        try { ticks = File.GetLastWriteTimeUtc(exe).Ticks; } catch { /* keep 0 */ }
+        var keys = present.Select(p => p.Key).OrderBy(k => k, StringComparer.OrdinalIgnoreCase);
+        return (exe + "|" + ticks + "\n" + string.Join("\n", keys)).TrimEnd();
+    }
+
+    private static string? ReadText(string file)
+    {
+        try { return File.Exists(file) ? File.ReadAllText(file).Replace("\r\n", "\n").TrimEnd() : null; }
+        catch { return null; }
+    }
+
+    // ------------------------------------------------------------------ status
+
+    private static int Status(Profile profile, string exe, TextWriter o, Func<bool> desktopRunning)
+    {
+        var version = typeof(ClientRegistrar).Assembly.GetName().Version?.ToString(3) ?? "?";
+        o.WriteLine($"ARC MCP {version} status ({DateTime.Now:yyyy-MM-dd HH:mm})");
+        o.WriteLine($"This server:      {exe}");
+        var target = exe;
+        bool problem = false;
+        if (profile.Real)
+        {
+            var installed = InstalledServerPath();
+            if (installed == null)
+            {
+                o.WriteLine("Installed server: none (registry key not found: ARC MCP is not installed)");
+                problem = true;
+            }
+            else if (!File.Exists(installed))
+            {
+                o.WriteLine($"Installed server: {installed}  <-- FILE MISSING, install ARC MCP again");
+                problem = true;
+            }
+            else
+            {
+                o.WriteLine($"Installed server: {installed}");
+                target = installed;
+            }
+        }
+
+        o.WriteLine();
+        o.WriteLine("AI apps of this Windows user:");
+        var missing = new List<string>();
+        var shown = new HashSet<string>();
+        int ok = 0;
+        foreach (var adapter in Adapters(profile))
+        {
+            Outcome s;
+            try
+            {
+                if (!adapter.IsPresent())
+                {
+                    if (!missing.Contains(adapter.Name)) missing.Add(adapter.Name);
+                    continue;
+                }
+                s = adapter.Status(target);
+            }
+            catch (Exception ex) { s = new Outcome(adapter.Name, "error", ex.Message); }
+            shown.Add(adapter.Name);
+            if (s.Status == "ok") ok++; else problem = true;
+            o.WriteLine($"  {s.Client,-16} {s.Status,-10} {s.Detail}");
+        }
+        missing.RemoveAll(shown.Contains);
+        if (missing.Count > 0) o.WriteLine("  Not found for this user: " + string.Join(", ", missing));
+        if (ok == 0)
+        {
+            o.WriteLine("  No AI app is configured. Start the AI app once, quit it, then run: register --wait");
+            problem = true;
+        }
+        o.WriteLine("  (ok = points to the installed server; missing / broken / other = run: register --wait)");
+        o.WriteLine($"Claude Desktop running: {(desktopRunning() ? "yes (it reads its settings only when it starts)" : "no")}");
+
+        o.WriteLine();
+        o.WriteLine("Revit files served right now (one port per open file):");
+        var folder = Environment.GetEnvironmentVariable("ARCMCP_INSTANCES_DIR");
+        if (string.IsNullOrWhiteSpace(folder)) folder = Path.Combine(profile.Home, DataFolderName, "instances");
+        // Read-only: nothing is pruned here, and no connection is made to Revit.
+        var instances = InstanceRegistry.ReadAll(folder, _ => true);
+        var listening = ListeningPorts();
+        int served = 0;
+        foreach (var i in instances.OrderBy(i => i.Port))
+        {
+            if (!InstanceRegistry.IsProcessAlive(i.ProcessId)) continue;
+            served++;
+            var state = listening == null ? "" : listening.Contains(i.Port) ? "listening" : "NOT listening";
+            o.WriteLine($"  Revit {i.RevitVersion,-5} port {i.Port}  pid {i.ProcessId}  {(i.IsFamily ? "family" : "project")}  {state}");
+        }
+        if (served == 0)
+            o.WriteLine("  none. Open a file in Revit: the ARC MCP add-in gives every open file its own port.");
+
+        if (profile.Real)
+        {
+            o.WriteLine();
+            o.WriteLine("Revit add-in:");
+            var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            int revits = 0;
+            foreach (var year in new[] { 2022, 2023, 2024, 2025, 2026, 2027 })
+            {
+                if (!File.Exists(Path.Combine(programFiles, "Autodesk", "Revit " + year, "Revit.exe"))) continue;
+                revits++;
+                var addins = Path.Combine(year >= 2027 ? programFiles : programData, "Autodesk", "Revit", "Addins", year.ToString());
+                bool installed = File.Exists(Path.Combine(addins, "ARCMCP.addin"))
+                                 && File.Exists(Path.Combine(addins, "ARCMCP", "ARCMCP.Plugin.dll"));
+                o.WriteLine($"  Revit {year}: {(installed ? "installed" : "NOT installed (run the setup with this Revit closed)")}");
+            }
+            if (revits == 0) o.WriteLine("  no Revit 2022-2027 found on this machine");
+        }
+        return problem ? 1 : 0;
+    }
+
+    private static HashSet<int>? ListeningPorts()
     {
         try
         {
-            var dir = Path.Combine(home, ".arc-mcp");
+            return IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
+                .Select(e => e.Port).ToHashSet();
+        }
+        catch { return null; }
+    }
+
+    private static string? InstalledServerPath()
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        try
+        {
+            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var key = hklm.OpenSubKey(RegistryKeyPath);
+            var path = key?.GetValue("ServerPath") as string;
+            return string.IsNullOrEmpty(path) ? null : path;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>ok / missing / broken (points to a file that is gone) / other (another copy of the server).</summary>
+    private static Outcome Compare(string name, string file, string? command, string target)
+    {
+        if (string.IsNullOrEmpty(command)) return new Outcome(name, "missing", $"no {ServerName} entry in {file}");
+        if (string.Equals(command, target, StringComparison.OrdinalIgnoreCase)) return new Outcome(name, "ok", file);
+        return File.Exists(command)
+            ? new Outcome(name, "other", $"{file} points to {command}")
+            : new Outcome(name, "broken", $"{file} points to a file that does not exist: {command}");
+    }
+
+    // ------------------------------------------------------------------ files
+
+    private static void WriteLog(string home, string command, string exe, List<Outcome> outcomes,
+        List<string> missing, List<string> notes)
+    {
+        try
+        {
+            var dir = Path.Combine(home, DataFolderName);
             Directory.CreateDirectory(dir);
             var sb = new StringBuilder();
             sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {command} {exe}");
             foreach (var o in outcomes) sb.AppendLine($"  {o.Client}: {o.Status} {o.Detail}");
+            if (outcomes.Count == 0) sb.AppendLine("  no supported AI client found");
+            if (missing.Count > 0) sb.AppendLine("  not found: " + string.Join(", ", missing));
+            foreach (var note in notes) sb.AppendLine("  note: " + note);
             File.AppendAllText(Path.Combine(dir, "client-registration.log"), sb.ToString());
         }
         catch { /* logging must never fail the registration */ }
@@ -117,7 +347,27 @@ public static class ClientRegistrar
         var backup = stem;
         for (int n = 2; File.Exists(backup); n++) backup = $"{stem}-{n}";
         File.Copy(file, backup, overwrite: false);
+        PruneBackups(file);
         return backup;
+    }
+
+    /// <summary>Deletes our own oldest backups of this file beyond the newest BackupsKept; nothing else.</summary>
+    private static void PruneBackups(string file)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(file);
+            if (string.IsNullOrEmpty(dir)) return;
+            var old = new DirectoryInfo(dir)
+                .GetFiles(Path.GetFileName(file) + ".bak-arcmcp-*")
+                .OrderByDescending(f => f.LastWriteTimeUtc).ThenByDescending(f => f.Name, StringComparer.Ordinal)
+                .Skip(BackupsKept);
+            foreach (var f in old)
+            {
+                try { f.Delete(); } catch { /* a backup that stays is harmless */ }
+            }
+        }
+        catch { /* pruning must never fail the registration */ }
     }
 
     internal static void WriteAtomic(string file, string content)
@@ -128,12 +378,43 @@ public static class ClientRegistrar
         else File.Move(temp, file);
     }
 
+    /// <summary>
+    /// Parses a client's JSON config without reinterpreting its values: a string
+    /// that looks like a date stays the exact text the client wrote.
+    /// </summary>
+    internal static JObject ParseJson(string text)
+    {
+        using var reader = new JsonTextReader(new StringReader(text)) { DateParseHandling = DateParseHandling.None };
+        return JObject.Load(reader, new JsonLoadSettings { CommentHandling = CommentHandling.Ignore });
+    }
+
+    private static JObject? LoadJson(string file, out string? error)
+    {
+        error = null;
+        if (!File.Exists(file)) return new JObject();
+        var text = File.ReadAllText(file);
+        if (string.IsNullOrWhiteSpace(text)) return new JObject();
+        try
+        {
+            return ParseJson(text);
+        }
+        catch (Exception ex)
+        {
+            // Never overwrite a file we could not parse.
+            error = $"could not parse {file}: {ex.Message}";
+            return null;
+        }
+    }
+
     private interface IClientAdapter
     {
         string Name { get; }
+        /// <summary>The config this adapter writes; part of the registration signature.</summary>
+        string Key { get; }
         bool IsPresent();
         Outcome Register(string exe);
         Outcome Unregister();
+        Outcome Status(string target);
     }
 
     /// <summary>JSON config with a map of servers: { "<key>": { "<name>": { command, args } } }.</summary>
@@ -148,11 +429,12 @@ public static class ClientRegistrar
         }
 
         public string Name { get; }
+        public string Key => _file;
         public bool IsPresent() => Directory.Exists(_dir);
 
         public Outcome Register(string exe)
         {
-            var root = Load(out var error);
+            var root = LoadJson(_file, out var error);
             if (root == null) return new Outcome(Name, "skipped", error!);
 
             if (root[_key] is not JObject servers)
@@ -178,7 +460,7 @@ public static class ClientRegistrar
         public Outcome Unregister()
         {
             if (!File.Exists(_file)) return new Outcome(Name, "unchanged", "no config file");
-            var root = Load(out var error);
+            var root = LoadJson(_file, out var error);
             if (root == null) return new Outcome(Name, "skipped", error!);
             if (root[_key] is not JObject servers || servers[ServerName] == null)
                 return new Outcome(Name, "unchanged", "not registered");
@@ -189,22 +471,12 @@ public static class ClientRegistrar
             return new Outcome(Name, "removed", $"{_file} (backup {Path.GetFileName(backup)})");
         }
 
-        private JObject? Load(out string? error)
+        public Outcome Status(string target)
         {
-            error = null;
-            if (!File.Exists(_file)) return new JObject();
-            var text = File.ReadAllText(_file);
-            if (string.IsNullOrWhiteSpace(text)) return new JObject();
-            try
-            {
-                return JObject.Parse(text, new JsonLoadSettings { CommentHandling = CommentHandling.Ignore });
-            }
-            catch (Exception ex)
-            {
-                // Never overwrite a file we could not parse.
-                error = $"could not parse {_file}: {ex.Message}";
-                return null;
-            }
+            var root = LoadJson(_file, out var error);
+            if (root == null) return new Outcome(Name, "error", error!);
+            var command = (root[_key] as JObject)?[ServerName]?["command"]?.Value<string>();
+            return Compare(Name, _file, command, target);
         }
     }
 
@@ -220,6 +492,7 @@ public static class ClientRegistrar
         }
 
         public string Name { get; }
+        public string Key => _file;
         public bool IsPresent() => Directory.Exists(_dir);
 
         public Outcome Register(string exe)
@@ -256,7 +529,38 @@ public static class ClientRegistrar
             return new Outcome(Name, "removed", $"{_file} (backup {Path.GetFileName(backup)})");
         }
 
+        public Outcome Status(string target)
+            => Compare(Name, _file, File.Exists(_file) ? ReadCommand(File.ReadAllText(_file)) : null, target);
+
         private static string Normalize(string s) => s.Replace("\r\n", "\n").TrimEnd();
+
+        private static bool IsOurHeader(string trimmedLine, out bool exact)
+        {
+            var header = trimmedLine.Trim('[', ']', ' ').Replace("\"", "");
+            exact = header == $"mcp_servers.{ServerName}";
+            return exact || header.StartsWith($"mcp_servers.{ServerName}.", StringComparison.Ordinal);
+        }
+
+        /// <summary>The command of [mcp_servers.arc-mcp], or null when the table is not there.</summary>
+        internal static string? ReadCommand(string text)
+        {
+            bool inTable = false;
+            foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
+            {
+                var t = line.Trim();
+                if (t.StartsWith("["))
+                {
+                    inTable = IsOurHeader(t, out var exact) && exact;
+                    continue;
+                }
+                if (!inTable) continue;
+                var literal = Regex.Match(t, @"^command\s*=\s*'([^']*)'");
+                if (literal.Success) return literal.Groups[1].Value;
+                var basic = Regex.Match(t, "^command\\s*=\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+                if (basic.Success) return basic.Groups[1].Value.Replace("\\\\", "\\").Replace("\\\"", "\"");
+            }
+            return null;
+        }
 
         /// <summary>Removes [mcp_servers.arc-mcp] and its sub-tables, keeping everything else verbatim.</summary>
         internal static string RemoveTable(string text, out bool found)
@@ -270,10 +574,7 @@ public static class ClientRegistrar
                 var t = line.Trim();
                 if (t.StartsWith("["))
                 {
-                    var header = t.Trim('[', ']', ' ').Replace("\"", "");
-                    bool ours = header == $"mcp_servers.{ServerName}" ||
-                                header.StartsWith($"mcp_servers.{ServerName}.", StringComparison.Ordinal);
-                    if (ours) { skipping = true; found = true; continue; }
+                    if (IsOurHeader(t, out _)) { skipping = true; found = true; continue; }
                     skipping = false;
                 }
                 if (!skipping) kept.Add(line);
@@ -282,31 +583,95 @@ public static class ClientRegistrar
         }
     }
 
-    /// <summary>Claude Code: uses the official CLI (claude mcp add/remove --scope user).</summary>
+    /// <summary>
+    /// Claude Code (terminal, IDE extensions, and the Code tab of the Claude desktop
+    /// app): the user-scope servers live in ~/.claude.json. The official CLI writes it
+    /// when it is on this machine (claude mcp add/remove --scope user); a machine that
+    /// only has the desktop app has no CLI on PATH, so the same entry is written to the
+    /// file directly.
+    /// </summary>
     private sealed class ClaudeCodeAdapter : IClientAdapter
     {
-        private readonly string _home;
-        public ClaudeCodeAdapter(string home) { _home = home; }
-        public string Name => "Claude Code";
+        private readonly string _home, _file;
+        private readonly bool _searchPath;
 
-        public bool IsPresent() => FindCli() != null;
+        public ClaudeCodeAdapter(string home, bool searchPath)
+        {
+            _home = home; _searchPath = searchPath;
+            _file = Path.Combine(home, ".claude.json");
+        }
+
+        public string Name => "Claude Code";
+        public string Key => _file;
+
+        public bool IsPresent()
+            => File.Exists(_file) || Directory.Exists(Path.Combine(_home, ".claude")) || FindCli() != null;
 
         public Outcome Register(string exe)
         {
-            var cli = FindCli()!;
-            Run(cli, "mcp", "remove", "--scope", "user", ServerName); // idempotent re-register
-            var (code, output) = Run(cli, "mcp", "add", "--scope", "user", ServerName, "--", exe);
-            return code == 0
-                ? new Outcome(Name, "registered", "claude mcp add --scope user")
-                : new Outcome(Name, "error", output.Trim());
+            string? cliError = null;
+            var cli = FindCli();
+            if (cli != null)
+            {
+                Run(cli, "mcp", "remove", "--scope", "user", ServerName); // idempotent re-register
+                var (code, output) = Run(cli, "mcp", "add", "--scope", "user", ServerName, "--", exe);
+                if (code == 0) return new Outcome(Name, "registered", "claude mcp add --scope user");
+                cliError = output.Trim();
+            }
+
+            var root = LoadJson(_file, out var error);
+            if (root == null) return new Outcome(Name, cliError != null ? "error" : "skipped", cliError ?? error!);
+            if (root["mcpServers"] is not JObject servers)
+            {
+                servers = new JObject();
+                root["mcpServers"] = servers;
+            }
+            var entry = new JObject
+            {
+                ["type"] = "stdio",
+                ["command"] = exe,
+                ["args"] = new JArray(),
+                ["env"] = new JObject(),
+            };
+            if (JToken.DeepEquals(servers[ServerName], entry))
+                return new Outcome(Name, "unchanged", _file);
+
+            var backup = File.Exists(_file) ? Backup(_file) : null;
+            servers[ServerName] = entry;
+            WriteAtomic(_file, root.ToString(Formatting.Indented));
+            return new Outcome(Name, "registered", backup != null ? $"{_file} (backup {Path.GetFileName(backup)})" : _file);
         }
 
         public Outcome Unregister()
         {
-            var (code, output) = Run(FindCli()!, "mcp", "remove", "--scope", "user", ServerName);
-            return code == 0
+            bool removedByCli = false;
+            var cli = FindCli();
+            if (cli != null)
+                removedByCli = Run(cli, "mcp", "remove", "--scope", "user", ServerName).Code == 0;
+
+            // Whatever the CLI did, the file must not keep the entry.
+            if (File.Exists(_file))
+            {
+                var root = LoadJson(_file, out _);
+                if (root?["mcpServers"] is JObject servers && servers[ServerName] != null)
+                {
+                    var backup = Backup(_file);
+                    servers.Remove(ServerName);
+                    WriteAtomic(_file, root.ToString(Formatting.Indented));
+                    return new Outcome(Name, "removed", $"{_file} (backup {Path.GetFileName(backup)})");
+                }
+            }
+            return removedByCli
                 ? new Outcome(Name, "removed", "claude mcp remove --scope user")
-                : new Outcome(Name, "unchanged", output.Trim());
+                : new Outcome(Name, "unchanged", "not registered");
+        }
+
+        public Outcome Status(string target)
+        {
+            var root = LoadJson(_file, out var error);
+            if (root == null) return new Outcome(Name, "error", error!);
+            var command = (root["mcpServers"] as JObject)?[ServerName]?["command"]?.Value<string>();
+            return Compare(Name, _file, command, target);
         }
 
         private string? FindCli()
@@ -316,6 +681,7 @@ public static class ClientRegistrar
                 Path.Combine(_home, ".local", "bin", "claude.exe"),
                 Path.Combine(_home, ".claude", "local", "claude.exe"),
             };
+            // A fake profile never reaches the real Claude Code CLI on PATH.
             if (!_searchPath) return candidates.FirstOrDefault(File.Exists);
 
             candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "claude.cmd"));
@@ -350,11 +716,18 @@ public static class ClientRegistrar
                 foreach (var a in args) psi.ArgumentList.Add(a);
             }
 
-            using var p = Process.Start(psi)!;
-            var stdout = p.StandardOutput.ReadToEndAsync();
-            var stderr = p.StandardError.ReadToEndAsync();
-            if (!p.WaitForExit(60000)) { try { p.Kill(true); } catch { } return (-1, "timed out"); }
-            return (p.ExitCode, stdout.Result + stderr.Result);
+            try
+            {
+                using var p = Process.Start(psi)!;
+                var stdout = p.StandardOutput.ReadToEndAsync();
+                var stderr = p.StandardError.ReadToEndAsync();
+                if (!p.WaitForExit(60000)) { try { p.Kill(true); } catch { } return (-1, "timed out"); }
+                return (p.ExitCode, stdout.Result + stderr.Result);
+            }
+            catch (Exception ex)
+            {
+                return (-1, ex.Message);
+            }
         }
 
         private static string Quote(string arg)

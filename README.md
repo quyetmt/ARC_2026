@@ -13,7 +13,7 @@ Solution gồm 2 phần:
 | `ARCMCP.Core` | settings, session, audit log, registry các file đang mở (`~/.arc-mcp/instances`) |
 | `ARCMCP.Plugin` | add-in Revit: ribbon **ARC MCP**, mỗi file Revit một server TCP riêng |
 | `ARCMCP.Tools` | ~290 tool Revit (giống RevitCortex) |
-| `ARCMCP.Server` | MCP server (stdio) cho app AI; lệnh `register` / `unregister` |
+| `ARCMCP.Server` | MCP server (stdio) cho app AI; lệnh `register` / `unregister` / `status` |
 | `ARCMCP.Setup` | bộ cài 1 file `ARC-MCP-Setup-<version>.exe` |
 | `ARCMCP.Tests` | test (xUnit, chạy ở cấu hình Revit2026) |
 
@@ -32,6 +32,16 @@ Khác RevitCortex gốc (chạy song song được với RevitCortex):
   - Script tự đăng ký `app.FailuresProcessing` thì handler của nó được chạy trước khi ARC rollback.
 - `transactionMode`: `auto` | `manual` (script tự mở/commit transaction) | `group` | `readonly`. Giá trị lạ bị từ chối, không còn âm thầm chạy như `auto`.
 - Tên MCP `arc-mcp`, thư mục cấu hình `~/.arc-mcp`, AddInId riêng, icon theo bộ nhận diện ARC HCM.
+- **Đăng ký app AI trên máy mới** (từ 1.0.6; bản 1.0.5 bỏ sót cả hai trường hợp đầu mà vẫn báo cài xong):
+  - Claude Desktop: ghi `claude_desktop_config.json` vào mọi thư mục dữ liệu có thật của app:
+    `%APPDATA%\Claude`, `%LOCALAPPDATA%\Claude-Data` (hoặc thư mục con của nó, nơi bản cài mới để dữ liệu),
+    `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude`. Xem `ARCMCP.Server/Registration/ClaudeDesktop.cs`.
+  - Claude Code: ghi thẳng mục user-scope vào `~/.claude.json` khi máy không có lệnh `claude` (máy chỉ dùng app desktop).
+  - `register --wait` chờ Claude Desktop đóng (app đang chạy sẽ ghi đè cấu hình); bộ cài cũng hỏi trước khi cài.
+  - `register --if-changed` chạy ẩn mỗi lần mở Revit: không làm gì nếu bản server và danh sách app AI không đổi,
+    nên app AI cài sau vẫn được đăng ký ở lần mở Revit kế tiếp.
+  - `status`: báo cáo chỉ-đọc (app AI nào trỏ đúng server, add-in theo bản Revit, file Revit đang được phục vụ); không kết nối vào Revit.
+  - `Dang-ky-lai-app-AI.cmd` và `Kiem-tra-ket-noi.cmd` được cài vào thư mục cài để người dùng bấm đúp.
 - Hỗ trợ thêm **Revit 2022**. Revit 2027 cài vào `C:\Program Files\Autodesk\Revit\Addins\2027` (isolated context `ARCMCP_Isolated`).
 - Bỏ phần tự kiểm tra cập nhật và nút gửi log về tác giả gốc.
 
