@@ -10,8 +10,10 @@ namespace ARCMCP.Plugin.Communication;
 /// <summary>
 /// ARC MCP: makes sure the Windows user running Revit has ARC MCP registered in
 /// their AI clients (Claude, ChatGPT Codex, Grok Build, Cursor...). The installer
-/// registers the user who ran it; this covers every other user of the machine.
-/// Runs once per server build, hidden, on a background thread.
+/// registers the user who ran it; this covers every other user of the machine,
+/// and an AI app that was installed or first started after ARC MCP.
+/// Runs at every Revit start, hidden, on a background thread: the server itself
+/// does nothing when neither its build nor the set of AI apps changed.
 /// </summary>
 internal static class ClientRegistrationBootstrap
 {
@@ -31,23 +33,14 @@ internal static class ClientRegistrationBootstrap
         var exe = FindServerExe();
         if (exe == null) return;
 
-        var marker = Path.Combine(CortexSettings.DataFolder, "registered.txt");
-        var stamp = exe + "|" + File.GetLastWriteTimeUtc(exe).Ticks;
-        if (File.Exists(marker) && File.ReadAllText(marker).Trim() == stamp) return;
-
-        var psi = new ProcessStartInfo(exe, "register --quiet")
+        var psi = new ProcessStartInfo(exe, "register --quiet --if-changed")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
             WindowStyle = ProcessWindowStyle.Hidden,
         };
         using var process = Process.Start(psi);
-        if (process == null) return;
-        if (process.WaitForExit(120000) && process.ExitCode == 0)
-        {
-            Directory.CreateDirectory(CortexSettings.DataFolder);
-            File.WriteAllText(marker, stamp);
-        }
+        process?.WaitForExit(120000);
     }
 
     public static string? FindServerExe()

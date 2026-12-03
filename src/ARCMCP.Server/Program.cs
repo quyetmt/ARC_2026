@@ -6,9 +6,9 @@ using ARCMCP.Server.Connection;
 using ARCMCP.Server.Registration;
 
 // ARC MCP: "register" / "unregister" add or remove this server in the MCP config
-// of every AI client found for the current user (used by the installer).
-if (args.Length > 0 && (args[0].Equals("register", StringComparison.OrdinalIgnoreCase)
-                        || args[0].Equals("unregister", StringComparison.OrdinalIgnoreCase)))
+// of every AI client found for the current user (used by the installer and by the
+// add-in at Revit start); "status" prints a read-only report of that registration.
+if (args.Length > 0 && ClientRegistrar.IsCommand(args[0]))
 {
     return ClientRegistrar.Run(args);
 }

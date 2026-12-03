@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <Product>ARC MCP</Product>
     <Company>ARC Ho Chi Minh</Company>
   </PropertyGroup>
@@ -23,6 +23,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ARCMCP.Core\ARCMCP.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ARCMCP.Tests" />
   </ItemGroup>
 
 </Project>

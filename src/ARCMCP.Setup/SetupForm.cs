@@ -104,8 +104,27 @@ namespace ARCMCP.Setup
                 return;
             }
 
-            _install.Enabled = _uninstall.Enabled = _close.Enabled = false;
             bool register = _register.Checked;
+            if (install && register)
+            {
+                // A running Claude Desktop writes its old settings back: the entry added now would be lost.
+                while (ClaudeDesktopProcess.IsRunning())
+                {
+                    var answer = MessageBox.Show(this,
+                        "Claude Desktop đang mở.\n\n" +
+                        "Nếu không thoát hẳn, Claude Desktop sẽ ghi đè lại cấu hình và KHÔNG nhận ARC MCP.\n\n" +
+                        "Hãy thoát hẳn Claude Desktop: chuột phải biểu tượng Claude ở khay hệ thống " +
+                        "(góc phải thanh taskbar) > Quit. Chỉ đóng cửa sổ là chưa đủ.\n\n" +
+                        "- Retry (Thử lại): đã thoát Claude Desktop, cài tiếp.\n" +
+                        "- Ignore (Bỏ qua): vẫn cài, sau đó tự chạy Dang-ky-lai-app-AI.cmd.\n" +
+                        "- Abort (Hủy bỏ): dừng, chưa cài gì.",
+                        Text, MessageBoxButtons.AbortRetryIgnore, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                    if (answer == DialogResult.Abort) { Append("Đã dừng: chưa cài gì."); return; }
+                    if (answer == DialogResult.Ignore) break;
+                }
+            }
+
+            _install.Enabled = _uninstall.Enabled = _close.Enabled = false;
             Append(install ? "Đang cài... (Windows sẽ hỏi quyền Administrator)" : "Đang gỡ...");
             Action<string> log = line => BeginInvoke(new Action(() => Append(line)));
 
@@ -115,7 +134,13 @@ namespace ARCMCP.Setup
 
             Append(code == 0 ? "Hoàn tất." : code == 1 ? "Xong, có cảnh báo (xem log ở trên)." : "Thất bại (xem log ở trên).");
             if (install && code != 2)
+            {
                 Append("Mở Revit: tab Add-Ins > panel ARC MCP. Mỗi file Revit mở lên tự có port riêng (8100–8199). Khởi động lại app AI để nhận MCP arc-mcp.");
+                if (Program.ConfiguredClients == 0)
+                    Append("CHƯA cấu hình được app AI nào cho tài khoản Windows này. Hãy mở app AI (ví dụ Claude Desktop) một lần, thoát hẳn, rồi chạy Dang-ky-lai-app-AI.cmd trong " + MachineInstaller.InstallRoot);
+                else
+                    Append("Kiểm tra kết nối bất cứ lúc nào: chạy Kiem-tra-ket-noi.cmd trong " + MachineInstaller.InstallRoot);
+            }
             _install.Enabled = _uninstall.Enabled = _close.Enabled = true;
             RefreshVersions();
         }

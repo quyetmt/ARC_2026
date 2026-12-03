@@ -17,17 +17,34 @@ Where files go
                    (isolated add-in context "ARCMCP_Isolated")
   MCP server       C:\Program Files\ARC\ARC MCP\Server\<version>\ARCMCP.Server.exe
 
-AI apps (configured automatically for the user who installs, and for every
-other Windows user the first time they start Revit). Only the "arc-mcp" entry
-is added; other MCP servers are left untouched; each file is backed up first
-(*.bak-arcmcp-<time>):
-  Claude Desktop   %APPDATA%\Claude\claude_desktop_config.json
-  Claude Code      claude mcp add --scope user arc-mcp
+AI apps (configured automatically for the user who installs, and at Revit
+start for every other Windows user and for an AI app installed later). Only
+the "arc-mcp" entry is added; other MCP servers are left untouched; each file
+is backed up first (*.bak-arcmcp-<time>, the 10 newest are kept):
+  Claude Desktop   claude_desktop_config.json in the app's data folder, which is
+                   one of (every one that exists is written):
+                     %APPDATA%\Claude
+                     %LOCALAPPDATA%\Claude-Data  or a folder inside it
+                     %LOCALAPPDATA%\Packages\Claude_...\LocalCache\Roaming\Claude
+                   Quit Claude Desktop first (tray icon > Quit): while it runs
+                   it writes its old settings back. The setup asks for it.
+  Claude Code      %USERPROFILE%\.claude.json (user scope), through the claude
+                   CLI when it is installed, else written directly. Also read
+                   by the Code tab of the Claude desktop app.
   ChatGPT (Codex)  %USERPROFILE%\.codex\config.toml
   Grok Build       %USERPROFILE%\.grok\config.toml
   Cursor / VS Code / Windsurf / Gemini CLI when present
+  An AI app must have been started once (it then has its settings folder).
   Restart the AI app after installing.
-  Re-run by hand:  "C:\Program Files\ARC\ARC MCP\Server\<version>\ARCMCP.Server.exe" register
+
+  In C:\Program Files\ARC\ARC MCP:
+    Dang-ky-lai-app-AI.cmd   register again for this Windows user (waits until
+                             Claude Desktop is closed), then shows the status
+    Kiem-tra-ket-noi.cmd     read-only report: which AI apps point to the server,
+                             add-in per Revit version, Revit files served
+  By hand:  "C:\Program Files\ARC\ARC MCP\Server\<version>\ARCMCP.Server.exe" register --wait
+            "C:\Program Files\ARC\ARC MCP\Server\<version>\ARCMCP.Server.exe" status
+  Log of every registration: %USERPROFILE%\.arc-mcp\client-registration.log
 
   ChatGPT web and Grok web only accept MCP servers on a public HTTPS URL;
   ARC MCP does not expose Revit to the internet.

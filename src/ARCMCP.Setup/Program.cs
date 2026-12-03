@@ -23,6 +23,9 @@ namespace ARCMCP.Setup
     {
         public static readonly string LogPath = Path.Combine(Path.GetTempPath(), "ARC-MCP-Setup.log");
 
+        /// <summary>AI apps configured by the last RunInstall for this Windows user; -1 when it did not register.</summary>
+        public static int ConfiguredClients = -1;
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -70,6 +73,7 @@ namespace ARCMCP.Setup
         /// <summary>Machine part (elevated if needed), then the AI-client registration for this user.</summary>
         public static int RunInstall(IList<int> versions, bool register, Action<string> log)
         {
+            ConfiguredClients = -1;
             int code = RunMachineStep("install", versions, log);
             if (code == 2) return 2;
 
@@ -78,7 +82,11 @@ namespace ARCMCP.Setup
                 var exe = MachineInstaller.InstalledServerPath();
                 if (exe == null) { log("AI registration: server not found, skipped."); return 2; }
                 var (exit, output) = RunProcess(exe, "register", hidden: true);
-                foreach (var line in output.Split('\n').Where(l => l.Trim().Length > 0)) log(line.TrimEnd());
+                var lines = output.Split('\n').Where(l => l.Trim().Length > 0).Select(l => l.TrimEnd()).ToList();
+                foreach (var line in lines) log(line);
+                // "  <client>   registered|unchanged  <file>" is one configured AI app.
+                ConfiguredClients = lines.Count(l => l.StartsWith("  ")
+                    && (l.Contains(" registered ") || l.Contains(" unchanged ")));
                 if (exit != 0) code = Math.Max(code, 1);
             }
             log(code == 0 ? "Done." : "Done with warnings (see above).");

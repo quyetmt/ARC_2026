@@ -174,7 +174,8 @@ namespace ARCMCP.Setup
                     _log($"MCP server: older copy still in use, kept for now: {dir}");
             }
 
-            foreach (var doc in new[] { "docs/README.txt", "docs/LICENSE-RevitCortex.txt", "uninstall/Uninstall-ARCMCP.ps1" })
+            foreach (var doc in new[] { "docs/README.txt", "docs/LICENSE-RevitCortex.txt", "docs/Dang-ky-lai-app-AI.cmd",
+                         "docs/Kiem-tra-ket-noi.cmd", "uninstall/Uninstall-ARCMCP.ps1" })
             {
                 if (FindEntry(zip, doc) != null) ExtractFile(zip, doc, Path.Combine(InstallRoot, Path.GetFileName(doc)));
             }
