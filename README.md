@@ -1,5 +1,13 @@
 # ARC2026
 
+A Revit 2022–2027 solution in two parts:
+
+- **ARC MCP** (`src/ARCMCP.*`): a Revit add-in that connects Revit to AI apps (Claude, ChatGPT, Grok, and others) over MCP. It is a fork of RevitCortex v1.0.50 (MIT, Luigi Dattilo; see `src/LICENSE-RevitCortex.txt`).
+- **ARC2026** (`ARC2026/`): a modeless WPF + MVVM add-in template.
+
+Add-in Revit 2022–2027 gồm hai phần: ARC MCP (nối Revit với AI qua MCP) và template add-in modeless WPF + MVVM. Chi tiết bằng tiếng Việt ở các mục dưới đây.
+
+
 Solution gồm 2 phần:
 
 - **ARC MCP** (`src/ARCMCP.*`): add-in nối Revit 2022–2027 với AI (Claude, ChatGPT, Grok…) qua MCP.
@@ -135,3 +143,7 @@ Code giữ ở C# 7.3 (không dùng record, `init`, range…) để build đư�
 %AppData%\Autodesk\Revit\Addins\<version>\ARC2026.addin
 %AppData%\Autodesk\Revit\Addins\<version>\ARC2026\ARC2026.dll
 ```
+
+## License
+
+MIT. ARC MCP includes a fork of RevitCortex, also under the MIT License (copyright Luigi Dattilo; see `src/LICENSE-RevitCortex.txt`).
