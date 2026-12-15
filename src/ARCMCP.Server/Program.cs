@@ -5,7 +5,7 @@ using ModelContextProtocol.Server;
 using ARCMCP.Server.Connection;
 using ARCMCP.Server.Registration;
 
-// ARC MCP: "register" / "unregister" add or remove this server in the MCP config
+// ARC MCP Revit: "register" / "unregister" add or remove this server in the MCP config
 // of every AI client found for the current user (used by the installer and by the
 // add-in at Revit start); "status" prints a read-only report of that registration.
 if (args.Length > 0 && ClientRegistrar.IsCommand(args[0]))
@@ -30,7 +30,7 @@ builder.Services
             Version = typeof(RevitConnectionManager).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"
         };
         options.ServerInstructions =
-            "ARC MCP exposes hundreds of dedicated Revit tools (Revit 2022-2027). Every open Revit file has its own " +
+            "ARC MCP Revit exposes hundreds of dedicated Revit tools (Revit 2022-2027). Every open Revit file has its own " +
             "server port, and this session works on ONE file: the one picked with select_revit_document, otherwise the file " +
             "that was active in Revit when the session sent its first command. It stays on that file even when the user " +
             "activates or opens another Revit file; if that file is closed, calls fail until you select again. " +

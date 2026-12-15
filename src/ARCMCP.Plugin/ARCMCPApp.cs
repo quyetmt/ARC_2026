@@ -38,13 +38,13 @@ public class ARCMCPApp : IExternalApplication
     /// </summary>
     public event Action? ServiceStateChanged;
 
-    /// <summary>ARC MCP: true when the active document has a running server.</summary>
+    /// <summary>ARC MCP Revit: true when the active document has a running server.</summary>
     public bool IsServiceRunning => ActiveServer?.Socket.IsRunning == true;
 
-    /// <summary>ARC MCP: port of the active document's server (0 when none).</summary>
+    /// <summary>ARC MCP Revit: port of the active document's server (0 when none).</summary>
     public int Port => ActiveServer?.Port ?? 0;
 
-    /// <summary>ARC MCP: every per-document server of this Revit session.</summary>
+    /// <summary>ARC MCP Revit: every per-document server of this Revit session.</summary>
     public DocumentServerManager? Servers => _servers;
 
     /// <summary>Port of the server that serves <paramref name="document"/> (0 when none).</summary>
@@ -107,8 +107,8 @@ public class ARCMCPApp : IExternalApplication
             LoadDisabledTools();
             LoadReadOnlyMode();
 
-            // ARC MCP: no upstream update check / update popup (this is a fork).
-            // Register ARC MCP in this Windows user's AI clients (hidden; a no-op when nothing is new).
+            // ARC MCP Revit: no upstream update check / update popup (this is a fork).
+            // Register ARC MCP Revit in this Windows user's AI clients (hidden; a no-op when nothing is new).
             ClientRegistrationBootstrap.RunInBackground();
 
             // Create the PBI action ExternalEvent (registered once at startup,
@@ -116,7 +116,7 @@ public class ARCMCPApp : IExternalApplication
             _pbiActionHandler = new PbiActionEventHandler();
             _pbiActionEvent = ExternalEvent.Create(_pbiActionHandler);
 
-            // ARC MCP: one server per document, started automatically when the
+            // ARC MCP Revit: one server per document, started automatically when the
             // document opens (see OnDocumentOpened) on the first free port.
             _servers = new DocumentServerManager(_router,
                 application.ControlledApplication.VersionNumber);
@@ -180,7 +180,7 @@ public class ARCMCPApp : IExternalApplication
     }
 
     /// <summary>
-    /// ARC MCP: starts the server of <paramref name="document"/> (the active
+    /// ARC MCP Revit: starts the server of <paramref name="document"/> (the active
     /// document when null) on the first free port. Silent.
     /// </summary>
     public void StartService(Document? document = null)
@@ -194,7 +194,7 @@ public class ARCMCPApp : IExternalApplication
             StartPbiListenerIfNeeded();
     }
 
-    /// <summary>ARC MCP: stops the server of <paramref name="document"/> (active document when null).</summary>
+    /// <summary>ARC MCP Revit: stops the server of <paramref name="document"/> (active document when null).</summary>
     public void StopService(Document? document = null)
     {
         document ??= _uiApplication?.ActiveUIDocument?.Document;
@@ -256,7 +256,7 @@ public class ARCMCPApp : IExternalApplication
         bool isCreateView)
     {
         if (_uiApplication == null)
-            return PbiSelectHttpListener.RichRequestResult.Fail("no_application", "ARCMCP not bound to a UIApplication.");
+            return PbiSelectHttpListener.RichRequestResult.Fail("no_application", "ARC MCP Revit not bound to a UIApplication.");
 
         var req = isCreateView
             ? handler.DispatchCreateViewRich(input.ElementIds, input.UniqueIds, input.ViewName, input.DocumentTitle)
@@ -281,8 +281,8 @@ public class ARCMCPApp : IExternalApplication
         _connectButton.Image = IconFactory.CreateConnectionIcon(16, active);
         _connectButton.LargeImage = IconFactory.CreateConnectionIcon(32, active);
         _connectButton.ToolTip = active
-            ? $"ARC MCP: '{server!.Info.DocumentTitle}' on port {server.Port}. Click to stop the server of this file."
-            : "ARC MCP: start the server of the active file.";
+            ? $"ARC MCP Revit: '{server!.Info.DocumentTitle}' on port {server.Port}. Click to stop the server of this file."
+            : "ARC MCP Revit: start the server of the active file.";
     }
 
     /// <summary>
@@ -352,14 +352,14 @@ public class ARCMCPApp : IExternalApplication
 
     private void CreateRibbonPanel(UIControlledApplication application)
     {
-        RibbonPanel panel = application.CreateRibbonPanel("ARC MCP");
+        RibbonPanel panel = application.CreateRibbonPanel("ARC MCP Revit");
         string assemblyLocation = Assembly.GetExecutingAssembly().Location;
 
         // Per-document server toggle (servers also start automatically on open)
         var connectBtnData = new PushButtonData(
             "ID_ARCMCP_TOGGLE", "MCP\r\nSwitch",
             assemblyLocation, "ARCMCP.Plugin.Commands.ToggleConnection");
-        connectBtnData.ToolTip = "ARC MCP: start the server of the active file.";
+        connectBtnData.ToolTip = "ARC MCP Revit: start the server of the active file.";
         connectBtnData.Image = IconFactory.CreateConnectionIcon(16, false);
         connectBtnData.LargeImage = IconFactory.CreateConnectionIcon(32, false);
         _connectButton = panel.AddItem(connectBtnData) as Autodesk.Revit.UI.PushButton;
@@ -368,7 +368,7 @@ public class ARCMCPApp : IExternalApplication
         var settingsBtn = new PushButtonData(
             "ID_ARCMCP_SETTINGS", "Settings",
             assemblyLocation, "ARCMCP.Plugin.Commands.OpenSettings");
-        settingsBtn.ToolTip = "ARC MCP settings: port range per file, auto start, tools.";
+        settingsBtn.ToolTip = "ARC MCP Revit settings: port range per file, auto start, tools.";
         settingsBtn.Image = IconFactory.CreateSettingsIcon(16);
         settingsBtn.LargeImage = IconFactory.CreateSettingsIcon(32);
         panel.AddItem(settingsBtn);
@@ -382,7 +382,7 @@ public class ARCMCPApp : IExternalApplication
         powerBiBtn.LargeImage = IconFactory.CreatePowerBiIcon(32);
         panel.AddItem(powerBiBtn);
 
-        // Note: the upstream "Send log to support" button is not shipped in ARC MCP.
+        // Note: the upstream "Send log to support" button is not shipped in ARC MCP Revit.
         // Auto mode is stopped via a floating AutoModeWindow shown while active.
     }
 
@@ -415,7 +415,7 @@ public class ARCMCPApp : IExternalApplication
         _servers?.Refresh(args.Document);
     }
 
-    /// <summary>ARC MCP: silently start a server for every eligible document that opens.</summary>
+    /// <summary>ARC MCP Revit: silently start a server for every eligible document that opens.</summary>
     private void AutoStartServer(Document? doc)
     {
         try
@@ -435,7 +435,7 @@ public class ARCMCPApp : IExternalApplication
     {
         try
         {
-            // ARC MCP: stop only this document's server (other files keep theirs).
+            // ARC MCP Revit: stop only this document's server (other files keep theirs).
             _servers?.Stop(args.Document);
 
             // Only reset the session when it currently points at the closing document.

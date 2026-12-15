@@ -499,7 +499,7 @@ public static class ElementTools
         return result.ToString();
     }
 
-    [McpServerTool(Name = "pbi_list_datasets"), Description("Lists push datasets in a Power BI workspace. Useful for finding an existing ARCMCP dataset before publishing. Read-only.")]
+    [McpServerTool(Name = "pbi_list_datasets"), Description("Lists push datasets in a Power BI workspace. Useful for finding an existing ARC MCP Revit dataset before publishing. Read-only.")]
     public static async Task<string> PbiListDatasets(
         RevitConnectionManager revit,
         [Description("Power BI workspace (group) GUID — obtained from pbi_list_workspaces.")] string workspaceId,
@@ -510,7 +510,7 @@ public static class ElementTools
         return result.ToString();
     }
 
-    [McpServerTool(Name = "pbi_create_dataset"), Description("Creates a ARCMCP push dataset in a Power BI workspace. Idempotent: if a dataset with the same name already exists, returns its id without creating a duplicate. Default tables: Metadata, Elements, Selection.")]
+    [McpServerTool(Name = "pbi_create_dataset"), Description("Creates an ARC MCP Revit push dataset in a Power BI workspace. Idempotent: if a dataset with the same name already exists, returns its id without creating a duplicate. Default tables: Metadata, Elements, Selection.")]
     public static async Task<string> PbiCreateDataset(
         RevitConnectionManager revit,
         [Description("Power BI workspace (group) GUID.")] string workspaceId,

@@ -6,7 +6,7 @@ using Xunit;
 namespace ARCMCP.Tests.Server;
 
 /// <summary>
-/// ARC MCP: the AI-client registration on a machine set up from scratch. A new
+/// ARC MCP Revit: the AI-client registration on a machine set up from scratch. A new
 /// Claude Desktop keeps its settings outside %APPDATA%\Claude, and a machine with
 /// only the desktop app has no Claude Code CLI: both were silently skipped, the
 /// setup said "done" and no AI app saw the server. Everything here runs on a fake

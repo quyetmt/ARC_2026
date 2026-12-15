@@ -55,7 +55,7 @@ public class ToolCatalogParitySourceTests
         Assert.NotEmpty(mcpNames);
         Assert.NotEmpty(pluginNames);
 
-        // ARC MCP: these run inside the MCP server itself (they pick which Revit
+        // ARC MCP Revit: these run inside the MCP server itself (they pick which Revit
         // file/port to talk to), so they have no plugin-side counterpart.
         var serverOnly = new HashSet<string>(StringComparer.Ordinal)
         {

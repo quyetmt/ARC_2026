@@ -148,7 +148,7 @@ public class IfcExportWithConfigurationTool : ICortexTool, ICommandTimeoutTool
             if (!string.IsNullOrWhiteSpace(mappingFile) && File.Exists(mappingFile))
                 options.FamilyMappingFile = mappingFile;
 
-            using var tx = new Transaction(doc!, "ARCMCP: Export IFC (configured)");
+            using var tx = new Transaction(doc!, "ARC MCP Revit: Export IFC (configured)");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
             var exportResult = doc!.Export(outputDirectory, fileName, options);

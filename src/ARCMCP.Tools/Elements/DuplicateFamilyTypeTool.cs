@@ -84,7 +84,7 @@ public class DuplicateFamilyTypeTool : ICortexTool
                 });
             }
 
-            using (var tx = new Transaction(doc!, "ARCMCP: Duplicate Family Type"))
+            using (var tx = new Transaction(doc!, "ARC MCP Revit: Duplicate Family Type"))
             {
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();

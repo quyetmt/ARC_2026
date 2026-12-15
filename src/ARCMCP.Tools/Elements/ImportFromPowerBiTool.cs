@@ -33,7 +33,7 @@ public class ImportFromPowerBiTool : ICortexTool
     public string Category => "Elements";
     public bool RequiresDocument => true;
     public bool IsDynamic => false;
-    public string Description => "Reads a Power BI / ARCMCP CSV and writes parameter values back to Revit elements. Use after editing the CSV externally.";
+    public string Description => "Reads a Power BI / ARC MCP Revit CSV and writes parameter values back to Revit elements. Use after editing the CSV externally.";
 
     public CortexResult<object> Execute(JObject input, CortexSession session)
     {
@@ -125,7 +125,7 @@ public class ImportFromPowerBiTool : ICortexTool
         var firstErrors = new List<string>();
 
         // Open one transaction for the whole batch (Revit allows up to 1M ops).
-        using var tx = new Transaction(doc, "ARCMCP: Import from Power BI CSV");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Import from Power BI CSV");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         if (!dryRun)
         {

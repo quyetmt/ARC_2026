@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 namespace ARCMCP.Server.Registration;
 
 /// <summary>
-/// ARC MCP: registers this server with every local AI client found for the
+/// ARC MCP Revit: registers this server with every local AI client found for the
 /// current Windows user. Each client is one adapter; existing entries of other
 /// MCP servers are never touched, and every file is backed up before a change.
 ///   ARCMCP.Server.exe register [--quiet] [--wait] [--if-changed]
@@ -150,7 +150,7 @@ public static class ClientRegistrar
         catch { /* the marker only saves work on the next Revit start */ }
 
         WriteLog(profile.Home, command, exe, outcomes, missing, notes);
-        console.WriteLine($"ARC MCP {command} ({ServerName} -> {exe})");
+        console.WriteLine($"ARC MCP Revit {command} ({ServerName} -> {exe})");
         foreach (var o in outcomes)
             console.WriteLine($"  {o.Client,-16} {o.Status,-10} {o.Detail}");
         if (outcomes.Count == 0)
@@ -206,7 +206,7 @@ public static class ClientRegistrar
     private static int Status(Profile profile, string exe, TextWriter o, Func<bool> desktopRunning)
     {
         var version = typeof(ClientRegistrar).Assembly.GetName().Version?.ToString(3) ?? "?";
-        o.WriteLine($"ARC MCP {version} status ({DateTime.Now:yyyy-MM-dd HH:mm})");
+        o.WriteLine($"ARC MCP Revit {version} status ({DateTime.Now:yyyy-MM-dd HH:mm})");
         o.WriteLine($"Name in AI apps:  {ServerName}");
         o.WriteLine($"This server:      {exe}");
         var target = exe;
@@ -216,12 +216,12 @@ public static class ClientRegistrar
             var installed = InstalledServerPath();
             if (installed == null)
             {
-                o.WriteLine("Installed server: none (registry key not found: ARC MCP is not installed)");
+                o.WriteLine("Installed server: none (registry key not found: ARC MCP Revit is not installed)");
                 problem = true;
             }
             else if (!File.Exists(installed))
             {
-                o.WriteLine($"Installed server: {installed}  <-- FILE MISSING, install ARC MCP again");
+                o.WriteLine($"Installed server: {installed}  <-- FILE MISSING, install ARC MCP Revit again");
                 problem = true;
             }
             else
@@ -279,7 +279,7 @@ public static class ClientRegistrar
             o.WriteLine($"  Revit {i.RevitVersion,-5} port {i.Port}  pid {i.ProcessId}  {(i.IsFamily ? "family" : "project")}  {state}");
         }
         if (served == 0)
-            o.WriteLine("  none. Open a file in Revit: the ARC MCP add-in gives every open file its own port.");
+            o.WriteLine("  none. Open a file in Revit: the ARC MCP Revit add-in gives every open file its own port.");
 
         if (profile.Real)
         {

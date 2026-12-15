@@ -24,8 +24,19 @@ public class AuditLoggerRedirectTests
         {
             var real = Path.Combine(folder, "audit.jsonl");
             if (File.Exists(real))
-                Assert.DoesNotContain(marker, File.ReadAllText(real));
+                Assert.DoesNotContain(marker, ReadWhileInUse(real));
         }
+    }
+
+    /// <summary>
+    /// The real audit trail belongs to the user: a running Revit may be appending to it
+    /// at this very moment, so it is read without asking for exclusive access.
+    /// </summary>
+    private static string ReadWhileInUse(string file)
+    {
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     [Fact]

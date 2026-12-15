@@ -45,7 +45,7 @@ public class SetMaterialPropertiesTool : ICortexTool
                 if (!session.RequestConfirmation("modify material properties", requests.Count))
                     return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-                using var tx = new Transaction(doc, "ARCMCP: Set Material Properties");
+                using var tx = new Transaction(doc, "ARC MCP Revit: Set Material Properties");
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
 

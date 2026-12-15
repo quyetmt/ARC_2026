@@ -131,7 +131,7 @@ public class SetCompoundStructureTool : ICortexTool
         if (!session.RequestConfirmation("replace compound structure", 1, desc))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using (var tx = new Transaction(doc, "ARCMCP: Replace Compound Structure"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Replace Compound Structure"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
@@ -213,7 +213,7 @@ public class SetCompoundStructureTool : ICortexTool
 
         existingLayers.Insert(insertAt, newLayer);
 
-        using (var tx = new Transaction(doc, "ARCMCP: Add Compound Structure Layer"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Add Compound Structure Layer"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
@@ -274,7 +274,7 @@ public class SetCompoundStructureTool : ICortexTool
 
         existingLayers.RemoveAt(layerIndex.Value);
 
-        using (var tx = new Transaction(doc, "ARCMCP: Remove Compound Structure Layer"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Remove Compound Structure Layer"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
@@ -381,7 +381,7 @@ public class SetCompoundStructureTool : ICortexTool
         if (!session.RequestConfirmation("modify compound structure layer", 1, modifyDesc))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using (var tx = new Transaction(doc, "ARCMCP: Modify Compound Structure Layer"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Modify Compound Structure Layer"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
@@ -466,7 +466,7 @@ public class SetCompoundStructureTool : ICortexTool
         if (!session.RequestConfirmation("set compound structure wrapping", 1, hostType.Name))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using (var tx = new Transaction(doc, "ARCMCP: Set Compound Structure Wrapping"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Set Compound Structure Wrapping"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();

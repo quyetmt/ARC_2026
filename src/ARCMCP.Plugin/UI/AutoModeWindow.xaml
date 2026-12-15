@@ -1,7 +1,7 @@
 <Window x:Class="ARCMCP.Plugin.UI.AutoModeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ARCMCP — Auto mode"
+        Title="ARC MCP Revit — Auto mode"
         Width="430" SizeToContent="Height"
         WindowStartupLocation="Manual"
         ResizeMode="NoResize"

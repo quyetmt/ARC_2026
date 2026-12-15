@@ -111,7 +111,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- ARC MCP: per-file server ports -->
+                <!-- ARC MCP Revit: per-file server ports -->
                 <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,10" VerticalAlignment="Top">
                     <TextBlock Text="Server Port" FontSize="14" FontWeight="SemiBold" Foreground="#333"/>
                     <TextBlock Text="Each Revit file gets its own port from this range every time it opens. A busy port is skipped automatically."

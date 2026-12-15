@@ -61,7 +61,7 @@ public class MatchElementPropertiesTool : ICortexTool
             int totalCopied = 0;
             var results     = new List<object>();
 
-            using var tx = new Transaction(doc, "ARCMCP: Match Element Properties");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Match Element Properties");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

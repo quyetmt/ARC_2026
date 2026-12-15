@@ -60,7 +60,7 @@ public class ModifyElementTool : ICortexTool
         {
             ICollection<ElementId>? newElementIds = null;
 
-            using var tx = new Transaction(doc, $"ARCMCP: Modify Elements - {action}");
+            using var tx = new Transaction(doc, $"ARC MCP Revit: Modify Elements - {action}");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
             try

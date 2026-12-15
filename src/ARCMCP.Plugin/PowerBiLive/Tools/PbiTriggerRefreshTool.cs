@@ -43,7 +43,7 @@ public class PbiTriggerRefreshTool : ICortexTool
     public bool IsDynamic => false;
     public string Description =>
         "Triggers an on-demand refresh of an Import-mode Power BI dataset " +
-        "(e.g. the .pbix published from a ARCMCP CSV folder). Use this " +
+        "(e.g. the .pbix published from an ARC MCP Revit CSV folder). Use this " +
         "after PushToPowerBi to make the cloud workspace pick up the new data.";
 
     public CortexResult<object> Execute(JObject input, CortexSession session)

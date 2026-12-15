@@ -8,13 +8,13 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>ARCMCP.Plugin</RootNamespace>
     <AssemblyName>ARCMCP.Plugin</AssemblyName>
-    <Version>1.0.7</Version>
-    <AssemblyVersion>1.0.7.0</AssemblyVersion>
-    <FileVersion>1.0.7.0</FileVersion>
+    <Version>1.0.9</Version>
+    <AssemblyVersion>1.0.9.0</AssemblyVersion>
+    <FileVersion>1.0.9.0</FileVersion>
   </PropertyGroup>
 
   <!-- Revit 2023 -->
-  <!-- Revit 2022 (ARC MCP addition: RevitCortex upstream starts at 2023) -->
+  <!-- Revit 2022 (ARC MCP Revit addition: RevitCortex upstream starts at 2023) -->
   <PropertyGroup Condition="$(Configuration.Contains('2022'))">
     <RevitVersion>2022</RevitVersion>
     <RevitApiPackageVersion>2022.*</RevitApiPackageVersion>

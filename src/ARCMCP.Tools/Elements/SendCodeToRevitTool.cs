@@ -68,7 +68,7 @@ public class SendCodeToRevitTool : ICortexTool
             return sandboxResult;
         }
 
-        // Gate 3 (ARC MCP): runs silently by default, no dialog and no notification.
+        // Gate 3 (ARC MCP Revit): runs silently by default, no dialog and no notification.
         // Opt back into the confirmation dialog with "ConfirmCodeExecution": true.
         // Every run is still written to audit.jsonl (code snippet + SHA-256) by the router.
         if (settings.ConfirmCodeExecution
@@ -84,7 +84,7 @@ public class SendCodeToRevitTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.InvalidInput,
                 "UIApplication not available in session");
 
-        // ARC MCP: the target document is the one bound to the request's port; it may
+        // ARC MCP Revit: the target document is the one bound to the request's port; it may
         // not be the file the user is looking at, so build its UIDocument explicitly.
         var activeUiDoc = uiApp.ActiveUIDocument;
         var uiDoc = activeUiDoc != null && activeUiDoc.Document.Equals(doc)

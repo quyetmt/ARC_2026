@@ -79,7 +79,7 @@ public class AddSteelSolidCutTool : ICortexTool
         if (!session.RequestConfirmation("add solid cut", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Add Solid Cut");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Add Solid Cut");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -186,7 +186,7 @@ public class RemoveSteelSolidCutTool : ICortexTool
         if (!session.RequestConfirmation("remove solid cut", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Remove Solid Cut");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Remove Solid Cut");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -243,7 +243,7 @@ public class SetSteelSolidCutFaceSplittingTool : ICortexTool
         if (!session.RequestConfirmation("set solid cut face splitting", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Set Solid Cut Face Splitting");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Set Solid Cut Face Splitting");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -315,7 +315,7 @@ public class AddSteelInstanceVoidCutTool : ICortexTool
         if (!session.RequestConfirmation("add instance void cut", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Add Instance Void Cut");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Add Instance Void Cut");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -376,7 +376,7 @@ public class RemoveSteelInstanceVoidCutTool : ICortexTool
         if (!session.RequestConfirmation("remove instance void cut", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Remove Instance Void Cut");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Remove Instance Void Cut");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try

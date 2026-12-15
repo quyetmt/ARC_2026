@@ -80,7 +80,7 @@ public class CreateColorLegendTool : ICortexTool
 
             // Apply overrides
             int coloredCount = 0;
-            using var tx = new Transaction(doc, "ARCMCP: Create Color Legend");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create Color Legend");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

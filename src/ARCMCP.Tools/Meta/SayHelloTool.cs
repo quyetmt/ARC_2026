@@ -15,13 +15,13 @@ public class SayHelloTool : ICortexTool
     public string Description => "Say Hello";
     public CortexResult<object> Execute(JObject input, CortexSession session)
     {
-        var message = input["message"]?.ToString() ?? "Hello from ARCMCP!";
+        var message = input["message"]?.ToString() ?? "Hello from ARC MCP Revit!";
 
         return CortexResult<object>.Ok(new
         {
             message,
             locale = session.DetectedLocale,
-            toolCount = "ARCMCP is running"
+            toolCount = "ARC MCP Revit is running"
         });
     }
 }

@@ -40,7 +40,7 @@ public class SyncCsvParametersTool : ICortexTool
 
             if (!dryRun)
             {
-                using var tx = new Transaction(doc, "ARCMCP: Sync CSV Parameters");
+                using var tx = new Transaction(doc, "ARC MCP Revit: Sync CSV Parameters");
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
 

@@ -85,7 +85,7 @@ public class BatchRenameTool : ICortexTool
                 if (!session.RequestConfirmation("rename", elements.Count))
                     return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-                using var tx = new Transaction(doc, "ARCMCP: Batch Rename");
+                using var tx = new Transaction(doc, "ARC MCP Revit: Batch Rename");
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
 

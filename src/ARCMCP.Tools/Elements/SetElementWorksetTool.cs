@@ -47,7 +47,7 @@ public class SetElementWorksetTool : ICortexTool
         if (!session.RequestConfirmation("change workset for", requests.Count))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Set Element Workset");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Set Element Workset");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
 

@@ -149,7 +149,7 @@ public class CreatePointBasedElementTool : ICortexTool
                 warnings.Add($"Requested typeId {requestedTypeId} not found. Defaulted to '{symbol.FamilyName}: {symbol.Name}' (ID: {ToolHelpers.GetElementIdValue(symbol.Id)})");
         }
 
-        using var tx = new Transaction(doc, "ARCMCP: Create Point-Based Element");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Create Point-Based Element");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try

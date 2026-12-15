@@ -70,7 +70,7 @@ public class ManageUnplacedViewsTool : ICortexTool
                     return CortexResult<object>.Fail(CortexErrorCode.Cancelled,
                         "Operation cancelled by user");
 
-                using var tx = new Transaction(doc, "ARCMCP: Delete Unplaced Views");
+                using var tx = new Transaction(doc, "ARC MCP Revit: Delete Unplaced Views");
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
                 int deleted = 0;

@@ -1,15 +1,15 @@
-ARC MCP - Revit 2022-2027 <-> AI (Claude, ChatGPT, Grok, ...)
+ARC MCP Revit - Revit 2022-2027 <-> AI (Claude, ChatGPT, Grok, ...)
 ==============================================================
 
 Install
-  Run ARC-MCP-Setup-<version>.exe, tick the Revit versions, click "Cai dat".
+  Run arc-mcp-revit-setup-<version>.exe, tick the Revit versions, click "Cai dat".
   Windows asks for Administrator permission (files go to ProgramData /
   Program Files). A Revit version that is running is skipped, never closed.
-  Silent install (mass deployment):   ARC-MCP-Setup-<version>.exe /silent
-  Only some versions:                 ARC-MCP-Setup-<version>.exe /silent /versions:2024,2025
-  Uninstall:                          ARC-MCP-Setup-<version>.exe /uninstall /silent
-                                      (or Windows Settings > Apps > "ARC MCP")
-  Log: %TEMP%\ARC-MCP-Setup.log
+  Silent install (mass deployment):   arc-mcp-revit-setup-<version>.exe /silent
+  Only some versions:                 arc-mcp-revit-setup-<version>.exe /silent /versions:2024,2025
+  Uninstall:                          arc-mcp-revit-setup-<version>.exe /uninstall /silent
+                                      (or Windows Settings > Apps > "ARC MCP Revit")
+  Log: %TEMP%\arc-mcp-revit-setup.log
 
 Where files go
   Revit 2022-2026  C:\ProgramData\Autodesk\Revit\Addins\<year>\ARCMCP.addin + ARCMCP\
@@ -54,11 +54,11 @@ server path is updated.
   Log of every registration: %USERPROFILE%\.arc-mcp\client-registration.log
 
   ChatGPT web and Grok web only accept MCP servers on a public HTTPS URL;
-  ARC MCP does not expose Revit to the internet.
+  ARC MCP Revit does not expose Revit to the internet.
 
 Using it
   Every Revit file gets its own server port (first free port in 8100-8199)
-  automatically when it opens. Revit ribbon: Add-Ins > ARC MCP
+  automatically when it opens. Revit ribbon: Add-Ins > ARC MCP Revit
     MCP Switch  start/stop the server of the active file
     Settings    port range, auto start, family files, tools
   An AI session works on ONE file: the file that was active in Revit when the

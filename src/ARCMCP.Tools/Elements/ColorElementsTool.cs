@@ -91,7 +91,7 @@ public class ColorElementsTool : ICortexTool
             // ── Reset action: clear overrides on the category's elements ──────────
             if (action == "reset")
             {
-                using var resetTx = new Transaction(doc, "ARCMCP: Reset Element Colors");
+                using var resetTx = new Transaction(doc, "ARC MCP Revit: Reset Element Colors");
                 var resetTxFailures = TransactionFailureHandling.SuppressWarnings(resetTx);
                 resetTx.Start();
                 var blank = new OverrideGraphicSettings();
@@ -133,7 +133,7 @@ public class ColorElementsTool : ICortexTool
             var solidFillId = FindSolidFillPatternId(doc);
 
             // Apply overrides inside a transaction
-            using var tx = new Transaction(doc, "ARCMCP: Color Elements");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Color Elements");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

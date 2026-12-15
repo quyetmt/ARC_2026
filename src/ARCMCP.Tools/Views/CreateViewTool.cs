@@ -38,7 +38,7 @@ public class CreateViewTool : ICortexTool
 
         try
         {
-            using var tx = new Transaction(doc, "ARCMCP: Create View");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create View");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

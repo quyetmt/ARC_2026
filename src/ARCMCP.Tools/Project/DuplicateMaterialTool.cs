@@ -69,7 +69,7 @@ public class DuplicateMaterialTool : ICortexTool
 
             ElementId newMatId;
 
-            using (var tx = new Transaction(doc, "ARCMCP: Duplicate Material"))
+            using (var tx = new Transaction(doc, "ARC MCP Revit: Duplicate Material"))
             {
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();

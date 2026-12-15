@@ -89,8 +89,8 @@ internal static class Localization
         // ── Support report ──────────────────────────────────────────────
         ["support.title"] = new()
         {
-            ["en"] = "ARCMCP",
-            ["it"] = "ARCMCP",
+            ["en"] = "ARC MCP Revit",
+            ["it"] = "ARC MCP Revit",
         },
         ["support.already_running"] = new()
         {
@@ -143,8 +143,8 @@ internal static class Localization
         // ── Update checker ──────────────────────────────────────────────
         ["update.available_title"] = new()
         {
-            ["en"] = "ARCMCP {0} is available",
-            ["it"] = "È disponibile ARCMCP {0}",
+            ["en"] = "ARC MCP Revit {0} is available",
+            ["it"] = "È disponibile ARC MCP Revit {0}",
         },
         ["update.available_detail"] = new()
         {

@@ -33,7 +33,7 @@ public static class ARCMCPJsonRpcClient
         await writer.WriteLineAsync(request.ToString(Newtonsoft.Json.Formatting.None));
         var responseLine = await reader.ReadLineAsync();
         if (string.IsNullOrEmpty(responseLine))
-            throw new InvalidOperationException("Empty response from ARCMCP socket.");
+            throw new InvalidOperationException("Empty response from ARC MCP Revit socket.");
 
         return JObject.Parse(responseLine);
     }

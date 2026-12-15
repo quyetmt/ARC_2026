@@ -44,7 +44,7 @@ public class DeleteSelectionTool : ICortexTool
             if (!session.RequestConfirmation("delete", 1))
                 return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-            using var tx = new Transaction(doc, "ARCMCP: Delete Selection");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Delete Selection");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
             doc.Delete(filter.Id);

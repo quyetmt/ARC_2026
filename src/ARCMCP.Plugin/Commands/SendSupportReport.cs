@@ -59,7 +59,7 @@ public class SendSupportReport : IExternalCommand
             var (zipPath, included, skipped) = BuildReportZip(commandData);
 
             var body = BuildEmailBody(commandData, included, skipped);
-            var subject = $"ARCMCP bug report - {Environment.UserName} - {DateTime.Now:yyyy-MM-dd HH:mm}";
+            var subject = $"ARC MCP Revit bug report - {Environment.UserName} - {DateTime.Now:yyyy-MM-dd HH:mm}";
 
             bool outlookOk = TryOpenOutlookWithTimeout(
                 subject, body, zipPath, TimeSpan.FromSeconds(10));
@@ -309,7 +309,7 @@ public class SendSupportReport : IExternalCommand
 
     private static void WriteContextFile(StreamWriter w, ExternalCommandData commandData)
     {
-        w.WriteLine("ARCMCP diagnostic context");
+        w.WriteLine("ARC MCP Revit diagnostic context");
         w.WriteLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss} (local) / {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
         w.WriteLine($"User:      {Environment.UserName}");
         w.WriteLine($"Machine:   {Environment.MachineName}");

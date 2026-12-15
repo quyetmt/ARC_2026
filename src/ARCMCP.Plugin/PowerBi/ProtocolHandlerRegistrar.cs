@@ -38,7 +38,7 @@ public static class ProtocolHandlerRegistrar
         // HKCU\Software\Classes\arcmcp
         using var protoKey = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ProtocolName}");
         if (protoKey == null) return false;
-        protoKey.SetValue("", "URL:ARCMCP Protocol");
+        protoKey.SetValue("", "URL:ARC MCP Revit Protocol");
         protoKey.SetValue("URL Protocol", "");
 
         using var iconKey = protoKey.CreateSubKey("DefaultIcon");

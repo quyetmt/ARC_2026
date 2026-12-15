@@ -27,7 +27,7 @@ public class SocketService
     {
     }
 
-    /// <summary>ARC MCP: per-document server, every request goes through <paramref name="route"/>.</summary>
+    /// <summary>ARC MCP Revit: per-document server, every request goes through <paramref name="route"/>.</summary>
     public SocketService(Func<string, JObject, ARCMCP.Core.Results.CortexResult<object>> route, int port)
     {
         _route = route;

@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 <#
-  Builds another EDITION of the add-in from the same source as ARC MCP.
+  Builds another EDITION of the add-in from the same source as ARC MCP Revit.
 
   The repository holds ONE source tree (src\, installer\). An edition is defined by
   brands\<Edition>\brand.json (names, ids, port range) plus a few override files
@@ -173,7 +173,11 @@ if ($binaryProblems.Count -gt 0) {
 Write-Host "built-file scan: $($built.Count) files, no forbidden name" -ForegroundColor Green
 
 # ---------------------------------------------------------------- 6. deliver
-$setup = Get-ChildItem (Join-Path $out 'artifacts') -File -Filter "$($def.setupName)-*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+# The edition's setup name is the AssemblyName of its generated Setup project (the source name, renamed by the rules).
+$setupProj = Join-Path $out "src\$($def.id).Setup\$($def.id).Setup.csproj"
+$setupName = @(([xml](Get-Content -LiteralPath $setupProj -Raw)).Project.PropertyGroup.AssemblyName | Where-Object { $_ })[0]
+if (-not $setupName) { throw "No AssemblyName in $setupProj" }
+$setup = Get-ChildItem (Join-Path $out 'artifacts') -File -Filter "$setupName-*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
 if (-not $setup) { throw "Installer not found in $out\artifacts" }
 $deliver = Join-Path $repo 'artifacts'
 New-Item -ItemType Directory -Force -Path $deliver | Out-Null

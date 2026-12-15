@@ -75,7 +75,7 @@ public class TagRoomsTool : ICortexTool
             int skippedCount = 0;
             var warnings = new List<string>();
 
-            using var tx = new Transaction(doc, "ARCMCP: Tag Rooms");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Tag Rooms");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

@@ -27,7 +27,7 @@ public static class ScriptSource
     public const string FailuresTypeName = "ARCMCP.DynamicScript.ScriptFailures";
 
     /// <summary>Name of the transaction ARC opens around a script in "auto" mode.</summary>
-    public const string TransactionName = "ARCMCP: Script";
+    public const string TransactionName = "ARC MCP Revit: Script";
 
     /// <summary>
     /// True when the script source subscribes to the FailuresProcessing event itself. Such a

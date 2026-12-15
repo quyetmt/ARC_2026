@@ -84,7 +84,7 @@ public static class ScriptExecution
             }
             else if (mode == ModeGroup)
             {
-                using var txGroup = new TransactionGroup(globals.document, "ARCMCP: Script Group");
+                using var txGroup = new TransactionGroup(globals.document, "ARC MCP Revit: Script Group");
                 txGroup.Start();
                 try
                 {

@@ -10,18 +10,24 @@ using System.Windows.Forms;
 namespace ARCMCP.Setup
 {
     /// <summary>
-    /// ARC-MCP-Setup.exe
+    /// arc-mcp-revit-setup-&lt;version&gt;.exe (the name comes from the project's AssemblyName)
     ///   (no args)                  installer window
     ///   /silent                    install every installed Revit 2022-2027 that is not running
     ///   /silent /versions:2024,2025
     ///   /uninstall [/silent]
     ///   /noregister                skip the AI-client registration
     /// Exit code: 0 ok, 1 partly done (e.g. a Revit was running), 2 failed.
-    /// Log: %TEMP%\ARC-MCP-Setup.log
+    /// Log: %TEMP%\&lt;setup name&gt;.log
     /// </summary>
     internal static class Program
     {
-        public static readonly string LogPath = Path.Combine(Path.GetTempPath(), "ARC-MCP-Setup.log");
+        /// <summary>This setup's name, without version and extension: the project's AssemblyName.</summary>
+        public static readonly string SetupName = System.Reflection.Assembly.GetExecutingAssembly().GetName().Name;
+
+        public static readonly string LogPath = Path.Combine(Path.GetTempPath(), SetupName + ".log");
+
+        /// <summary>Older server copies the last RunInstall had to leave because an AI app still runs them.</summary>
+        public static int OldServerCopiesKept;
 
         /// <summary>AI apps configured by the last RunInstall for this Windows user; -1 when it did not register.</summary>
         public static int ConfiguredClients = -1;
@@ -60,7 +66,7 @@ namespace ARCMCP.Setup
             if (silent)
             {
                 Action<string> log = line => File.AppendAllText(LogPath, line + Environment.NewLine, Encoding.UTF8);
-                log($"=== ARC MCP {MachineInstaller.Version} {(uninstall ? "uninstall" : "install")} {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===");
+                log($"=== ARC MCP Revit {MachineInstaller.Version} {(uninstall ? "uninstall" : "install")} {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===");
                 var versions = versionsArg != null
                     ? ParseVersions(versionsArg.Substring("/versions:".Length))
                     : MachineInstaller.SupportedVersions.Where(MachineInstaller.IsRevitInstalled).ToList();
@@ -78,7 +84,13 @@ namespace ARCMCP.Setup
         {
             ConfiguredClients = -1;
             ReplacedOldName = false;
-            int code = RunMachineStep("install", versions, log);
+            OldServerCopiesKept = 0;
+            Action<string> machineLog = line =>
+            {
+                if (line.Contains("older copy still in use")) OldServerCopiesKept++;
+                log(line);
+            };
+            int code = RunMachineStep("install", versions, machineLog);
             if (code == 2) return 2;
 
             if (register)
@@ -121,7 +133,7 @@ namespace ARCMCP.Setup
             }
 
             // Re-launch elevated (UAC) for the machine-wide copy, log through a temp file.
-            var childLog = Path.Combine(Path.GetTempPath(), "ARC-MCP-Setup-elevated-" + Guid.NewGuid().ToString("N") + ".log");
+            var childLog = Path.Combine(Path.GetTempPath(), SetupName + "-elevated-" + Guid.NewGuid().ToString("N") + ".log");
             var psi = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName)
             {
                 Arguments = $"--elevated {action} --versions {string.Join(",", versions)} --log \"{childLog}\"",
@@ -151,7 +163,7 @@ namespace ARCMCP.Setup
 
         public static int RunCheck(Action<string> log)
         {
-            log($"=== ARC MCP {MachineInstaller.Version} check {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===");
+            log($"=== ARC MCP Revit {MachineInstaller.Version} check {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===");
             var stream = MachineInstaller.OpenPayload();
             if (stream == null) { log("payload: MISSING"); return 2; }
             var running = MachineInstaller.RunningVersions();

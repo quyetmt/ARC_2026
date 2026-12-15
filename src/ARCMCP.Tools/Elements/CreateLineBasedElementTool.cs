@@ -180,7 +180,7 @@ public class CreateLineBasedElementTool : ICortexTool
                         warnings.Add($"Requested wall typeId {requestedTypeId} not found. Defaulted to '{wallType.Name}' (ID: {ToolHelpers.GetElementIdValue(wallType.Id)})");
                 }
 
-                using (var tx = new Transaction(doc, "ARCMCP: Create Wall"))
+                using (var tx = new Transaction(doc, "ARC MCP Revit: Create Wall"))
                 {
                     var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                     tx.Start();
@@ -224,7 +224,7 @@ public class CreateLineBasedElementTool : ICortexTool
                         warnings.Add($"Requested typeId {requestedTypeId} not found. Defaulted to '{symbol.FamilyName}: {symbol.Name}' (ID: {ToolHelpers.GetElementIdValue(symbol.Id)})");
                 }
 
-                using (var tx2 = new Transaction(doc, "ARCMCP: Create Line-Based Element"))
+                using (var tx2 = new Transaction(doc, "ARC MCP Revit: Create Line-Based Element"))
                 {
                     var tx2Failures = TransactionFailureHandling.SuppressWarnings(tx2);
                     tx2.Start();

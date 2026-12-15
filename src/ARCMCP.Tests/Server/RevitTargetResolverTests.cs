@@ -7,7 +7,7 @@ using Xunit;
 namespace ARCMCP.Tests.Server;
 
 /// <summary>
-/// ARC MCP: one port per open Revit file; a session sticks to one file.
+/// ARC MCP Revit: one port per open Revit file; a session sticks to one file.
 /// Incident behind the sticky rule (2026-11-17): a batch running on a Revit 2022
 /// file was sent to a Revit 2027 file the moment the user opened it, because the
 /// target used to follow the file most recently active in Revit.
