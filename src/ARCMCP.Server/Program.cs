@@ -26,7 +26,7 @@ builder.Services
     {
         options.ServerInfo = new()
         {
-            Name = "arc-mcp",
+            Name = ClientRegistrar.ServerName,
             Version = typeof(RevitConnectionManager).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"
         };
         options.ServerInstructions =

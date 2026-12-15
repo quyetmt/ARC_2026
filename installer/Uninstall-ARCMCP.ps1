@@ -1,5 +1,5 @@
 # ARC MCP uninstaller (Apps & features entry). Removes only ARC MCP:
-#  1. the arc-mcp entry from this user's AI-client configs (backup kept),
+#  1. the arc-mcp-revit entry (and an old arc-mcp one) from this user's AI-client configs (backup kept),
 #  2. the add-in of Revit 2022-2027 (skips a Revit version that is running),
 #  3. the MCP server and the registry entries.
 # Never stops Revit.

@@ -135,11 +135,13 @@ namespace ARCMCP.Setup
             Append(code == 0 ? "Hoàn tất." : code == 1 ? "Xong, có cảnh báo (xem log ở trên)." : "Thất bại (xem log ở trên).");
             if (install && code != 2)
             {
-                Append("Mở Revit: tab Add-Ins > panel ARC MCP. Mỗi file Revit mở lên tự có port riêng (8100–8199). Khởi động lại app AI để nhận MCP arc-mcp.");
+                Append("Mở Revit: tab Add-Ins > panel ARC MCP. Mỗi file Revit mở lên tự có port riêng (8100–8199). Khởi động lại app AI để nhận MCP arc-mcp-revit (tên cũ arc-mcp được thay tự động).");
                 if (Program.ConfiguredClients == 0)
                     Append("CHƯA cấu hình được app AI nào cho tài khoản Windows này. Hãy mở app AI (ví dụ Claude Desktop) một lần, thoát hẳn, rồi chạy Dang-ky-lai-app-AI.cmd trong " + MachineInstaller.InstallRoot);
                 else
                     Append("Kiểm tra kết nối bất cứ lúc nào: chạy Kiem-tra-ket-noi.cmd trong " + MachineInstaller.InstallRoot);
+                if (Program.ReplacedOldName)
+                    Append("Tên MCP đã đổi: arc-mcp -> arc-mcp-revit (mục cũ đã được thay, có backup). Tên tool trong app AI nay là mcp__arc-mcp-revit__...; quy tắc quyền hoặc prompt ghi tên cũ cần sửa theo.");
             }
             _install.Enabled = _uninstall.Enabled = _close.Enabled = true;
             RefreshVersions();

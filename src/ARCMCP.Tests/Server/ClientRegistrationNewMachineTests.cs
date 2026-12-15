@@ -52,12 +52,12 @@ public class ClientRegistrationNewMachineTests
     }
 
     private static string? Command(string configFile, string key = "mcpServers")
-        => JObject.Parse(File.ReadAllText(configFile))[key]?["arc-mcp"]?["command"]?.Value<string>();
+        => JObject.Parse(File.ReadAllText(configFile))[key]?["arc-mcp-revit"]?["command"]?.Value<string>();
 
     /// <summary>The status column of the "  client   status   detail" lines of a status report.</summary>
     private static List<string> Statuses(string report)
         => report.Split('\n')
-            .Select(line => Regex.Match(line, @"^  .{16} (ok|missing|broken|other|error)\s"))
+            .Select(line => Regex.Match(line, @"^  .{16} (ok|missing|broken|other|old-name|error)\s"))
             .Where(m => m.Success).Select(m => m.Groups[1].Value).ToList();
 
     [Fact]
@@ -113,7 +113,7 @@ public class ClientRegistrationNewMachineTests
 
         var first = pc.Run("register");
         var root = JObject.Parse(File.ReadAllText(file));
-        var entry = (JObject)root["mcpServers"]!["arc-mcp"]!;
+        var entry = (JObject)root["mcpServers"]!["arc-mcp-revit"]!;
 
         Assert.Equal("stdio", entry["type"]!.Value<string>());
         Assert.Equal(pc.Exe, entry["command"]!.Value<string>());
@@ -148,11 +148,11 @@ public class ClientRegistrationNewMachineTests
         Assert.Equal(0, exit);
         Assert.Contains("removed", output);
         var d = JObject.Parse(File.ReadAllText(desktop));
-        Assert.Null(d["mcpServers"]!["arc-mcp"]);
+        Assert.Null(d["mcpServers"]!["arc-mcp-revit"]);
         Assert.Equal("c.exe", d["mcpServers"]!["revitcortex"]!["command"]!.Value<string>());
         Assert.Equal("dark", d["preferences"]!["theme"]!.Value<string>());
         var c = JObject.Parse(File.ReadAllText(code));
-        Assert.Null(c["mcpServers"]!["arc-mcp"]);
+        Assert.Null(c["mcpServers"]!["arc-mcp-revit"]);
         Assert.Equal("x.exe", c["mcpServers"]!["other"]!["command"]!.Value<string>());
         Assert.False(File.Exists(pc.Marker)); // a later install registers again
     }
@@ -251,11 +251,11 @@ public class ClientRegistrationNewMachineTests
 
         // An old entry of a version that was removed, and one pointing to another copy.
         var gone = Path.Combine(pc.Home, "Server", "old", "ARCMCP.Server.exe");
-        File.WriteAllText(cursor, "{ \"mcpServers\": { \"arc-mcp\": { \"type\": \"stdio\", \"command\": " +
+        File.WriteAllText(cursor, "{ \"mcpServers\": { \"arc-mcp-revit\": { \"type\": \"stdio\", \"command\": " +
                                   JToken.FromObject(gone).ToString(Newtonsoft.Json.Formatting.None) + ", \"args\": [] } } }");
         var other = Path.Combine(pc.Dir("Server", "copy"), "ARCMCP.Server.exe");
         File.WriteAllText(other, "");
-        File.WriteAllText(grok, "[mcp_servers.arc-mcp]\ncommand = \"" + other.Replace("\\", "\\\\") + "\"\nargs = []\n");
+        File.WriteAllText(grok, "[mcp_servers.arc-mcp-revit]\ncommand = \"" + other.Replace("\\", "\\\\") + "\"\nargs = []\n");
 
         var broken = pc.Run("status");
         Assert.Equal(1, broken.Code);

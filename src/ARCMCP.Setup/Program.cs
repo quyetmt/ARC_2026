@@ -26,6 +26,9 @@ namespace ARCMCP.Setup
         /// <summary>AI apps configured by the last RunInstall for this Windows user; -1 when it did not register.</summary>
         public static int ConfiguredClients = -1;
 
+        /// <summary>True when the last RunInstall replaced entries registered under the server's old name.</summary>
+        public static bool ReplacedOldName;
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -74,6 +77,7 @@ namespace ARCMCP.Setup
         public static int RunInstall(IList<int> versions, bool register, Action<string> log)
         {
             ConfiguredClients = -1;
+            ReplacedOldName = false;
             int code = RunMachineStep("install", versions, log);
             if (code == 2) return 2;
 
@@ -87,6 +91,7 @@ namespace ARCMCP.Setup
                 // "  <client>   registered|unchanged  <file>" is one configured AI app.
                 ConfiguredClients = lines.Count(l => l.StartsWith("  ")
                     && (l.Contains(" registered ") || l.Contains(" unchanged ")));
+                ReplacedOldName = lines.Any(l => l.Contains("replaced the old "));
                 if (exit != 0) code = Math.Max(code, 1);
             }
             log(code == 0 ? "Done." : "Done with warnings (see above).");
