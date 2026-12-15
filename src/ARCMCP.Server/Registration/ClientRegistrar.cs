@@ -23,10 +23,21 @@ namespace ARCMCP.Server.Registration;
 /// </summary>
 public static class ClientRegistrar
 {
-    public const string ServerName = "arc-mcp";
+    /// <summary>The name AI clients know this server by (their tools are called mcp__&lt;name&gt;__...).</summary>
+    public const string ServerName = "arc-mcp-revit";
+
+    /// <summary>
+    /// Names earlier versions registered this server under. An entry with one of
+    /// these names is replaced by ServerName, but only when it really starts this
+    /// server: an entry of another program that happens to have the name stays.
+    /// </summary>
+    internal static readonly string[] LegacyServerNames = { "arc-mcp" };
+
+    private const string ServerFileName = "ARCMCP.Server.exe";
     private const string DataFolderName = ".arc-mcp";
     private const string RegistryKeyPath = @"SOFTWARE\ARC\ARC MCP";
     private const string ClaudeDesktopName = "Claude Desktop";
+    private const string ReplacedMarker = "replaced the old ";
 
     /// <summary>Backups kept per config file. The registration can run at every Revit start, so they must not pile up.</summary>
     internal const int BackupsKept = 10;
@@ -60,7 +71,7 @@ public static class ClientRegistrar
     public static int Run(string[] args)
     {
         var profile = Profile.Current();
-        var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "ARCMCP.Server.exe");
+        var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, ServerFileName);
         // A fake profile never looks at the real machine's processes.
         return Run(args, profile, exe, Console.Out, profile.Real ? ClaudeDesktop.IsRunning : () => false);
     }
@@ -119,6 +130,9 @@ public static class ClientRegistrar
                       $"then run: \"{exe}\" register --wait");
         if (register && !outcomes.Any(o => o.Status is "registered" or "unchanged"))
             notes.Add("No AI app was configured. Start the AI app once so it creates its settings folder, quit it, then run register again.");
+        if (register && outcomes.Any(o => o.Detail.Contains(ReplacedMarker)))
+            notes.Add($"This server is now called {ServerName} (it was {LegacyServerNames[0]}). Restart the AI apps. " +
+                      $"Its tools are now mcp__{ServerName}__...: a permission rule or a prompt that names the old tools needs the new name.");
 
         bool failed = outcomes.Any(o => o.Status == "error");
         try
@@ -193,6 +207,7 @@ public static class ClientRegistrar
     {
         var version = typeof(ClientRegistrar).Assembly.GetName().Version?.ToString(3) ?? "?";
         o.WriteLine($"ARC MCP {version} status ({DateTime.Now:yyyy-MM-dd HH:mm})");
+        o.WriteLine($"Name in AI apps:  {ServerName}");
         o.WriteLine($"This server:      {exe}");
         var target = exe;
         bool problem = false;
@@ -245,7 +260,7 @@ public static class ClientRegistrar
             o.WriteLine("  No AI app is configured. Start the AI app once, quit it, then run: register --wait");
             problem = true;
         }
-        o.WriteLine("  (ok = points to the installed server; missing / broken / other = run: register --wait)");
+        o.WriteLine("  (ok = points to the installed server; missing / broken / other / old-name = run: register --wait)");
         o.WriteLine($"Claude Desktop running: {(desktopRunning() ? "yes (it reads its settings only when it starts)" : "no")}");
 
         o.WriteLine();
@@ -318,6 +333,127 @@ public static class ClientRegistrar
         return File.Exists(command)
             ? new Outcome(name, "other", $"{file} points to {command}")
             : new Outcome(name, "broken", $"{file} points to a file that does not exist: {command}");
+    }
+
+    // ------------------------------------------------------------------ entries of this server
+
+    /// <summary>True when the path is a copy of this server, whatever its version or folder.</summary>
+    internal static bool IsServerPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        var trimmed = path.Trim().Trim('"');
+        var slash = trimmed.LastIndexOfAny(new[] { '\\', '/' });
+        return string.Equals(trimmed.Substring(slash + 1), ServerFileName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? Text(JToken? token)
+        => token != null && token.Type == JTokenType.String ? token.Value<string>() : null;
+
+    /// <summary>
+    /// The server path a JSON entry starts: its command, or the argument handed to a
+    /// launcher the user put in front of the server (command = launcher). Null when
+    /// the entry does not start this server at all.
+    /// </summary>
+    internal static string? ServerPathOf(JToken? entry)
+    {
+        if (entry is not JObject o) return null;
+        var command = Text(o["command"]);
+        if (IsServerPath(command)) return command;
+        return o["args"] is JArray args ? args.Select(Text).FirstOrDefault(IsServerPath) : null;
+    }
+
+    /// <summary>The user's own launcher in front of the server, or null for a plain entry.</summary>
+    private static string? LauncherOf(JToken? entry)
+    {
+        if (entry is not JObject o) return null;
+        var command = Text(o["command"]);
+        return !string.IsNullOrEmpty(command) && !IsServerPath(command) && ServerPathOf(o) != null ? command : null;
+    }
+
+    private static bool LauncherIsGone(string launcher)
+        => Path.IsPathRooted(launcher) && !File.Exists(launcher);
+
+    /// <summary>The entries with an old name that start this server: the ones to replace.</summary>
+    internal static List<string> OurLegacyEntries(JObject servers)
+        => LegacyServerNames.Where(name => ServerPathOf(servers[name]) != null).ToList();
+
+    /// <summary>
+    /// The entry to write for this server. A launcher of the user's own in front of
+    /// the server (for example one that hides the console window) is kept, with only
+    /// the server path updated; a launcher that no longer exists is not.
+    /// </summary>
+    internal static JObject BuildEntry(JObject servers, string exe, string? typeField, bool withEnv)
+    {
+        var current = servers[ServerName] as JObject
+                      ?? OurLegacyEntries(servers).Select(name => servers[name] as JObject).FirstOrDefault();
+        var launcher = LauncherOf(current);
+        if (launcher != null && !LauncherIsGone(launcher))
+        {
+            var kept = (JObject)current!.DeepClone();
+            kept["args"] = new JArray(((JArray)current["args"]!)
+                .Select(a => IsServerPath(Text(a)) ? (JToken)exe : a.DeepClone()));
+            return kept;
+        }
+
+        var entry = new JObject();
+        if (typeField != null) entry["type"] = typeField;
+        entry["command"] = exe;
+        entry["args"] = new JArray();
+        if (withEnv) entry["env"] = new JObject();
+        return entry;
+    }
+
+    /// <summary>
+    /// Puts the entry under ServerName and removes this server's entries with an old
+    /// name (the new one takes the old one's place in the file). False when nothing changes.
+    /// </summary>
+    private static bool ApplyEntry(JObject servers, JObject entry, out List<string> replaced)
+    {
+        replaced = OurLegacyEntries(servers);
+        if (replaced.Count == 0 && JToken.DeepEquals(servers[ServerName], entry)) return false;
+
+        if (servers[ServerName] == null && replaced.Count > 0)
+        {
+            servers.Property(replaced[0])!.Replace(new JProperty(ServerName, entry));
+            foreach (var name in replaced.Skip(1)) servers.Remove(name);
+        }
+        else
+        {
+            foreach (var name in replaced) servers.Remove(name);
+            servers[ServerName] = entry;
+        }
+        return true;
+    }
+
+    /// <summary>Removes this server's entries, old names included. Returns the names removed.</summary>
+    private static List<string> RemoveEntries(JObject servers)
+    {
+        var names = OurLegacyEntries(servers);
+        if (servers[ServerName] != null) names.Insert(0, ServerName);
+        foreach (var name in names) servers.Remove(name);
+        return names;
+    }
+
+    private static string Detail(string file, string? backup, List<string> replaced)
+        => file
+           + (backup != null ? $" (backup {Path.GetFileName(backup)})" : "")
+           + (replaced.Count > 0 ? $"; {ReplacedMarker}{string.Join(", ", replaced)} entry" : "");
+
+    private static Outcome JsonStatus(string name, string file, JObject? servers, string target)
+    {
+        var legacy = servers == null ? new List<string>() : OurLegacyEntries(servers);
+        var entry = servers?[ServerName];
+        if (entry == null && legacy.Count > 0)
+            return new Outcome(name, "old-name", $"{file} has the old {legacy[0]} entry and no {ServerName} entry");
+
+        var launcher = LauncherOf(entry);
+        if (launcher != null && LauncherIsGone(launcher))
+            return new Outcome(name, "broken", $"{file} starts the server through a launcher that does not exist: {launcher}");
+
+        var outcome = Compare(name, file, ServerPathOf(entry) ?? Text((entry as JObject)?["command"]), target);
+        return legacy.Count > 0 && outcome.Status == "ok"
+            ? new Outcome(name, "old-name", $"{file} also still has the old {legacy[0]} entry")
+            : outcome;
     }
 
     // ------------------------------------------------------------------ files
@@ -443,18 +579,13 @@ public static class ClientRegistrar
                 root[_key] = servers;
             }
 
-            var entry = new JObject();
-            if (_typeField != null) entry["type"] = _typeField;
-            entry["command"] = exe;
-            entry["args"] = new JArray();
-
-            if (JToken.DeepEquals(servers[ServerName], entry))
+            var entry = BuildEntry(servers, exe, _typeField, withEnv: false);
+            if (!ApplyEntry(servers, entry, out var replaced))
                 return new Outcome(Name, "unchanged", _file);
 
             var backup = File.Exists(_file) ? Backup(_file) : null;
-            servers[ServerName] = entry;
             WriteAtomic(_file, root.ToString(Formatting.Indented));
-            return new Outcome(Name, "registered", backup != null ? $"{_file} (backup {Path.GetFileName(backup)})" : _file);
+            return new Outcome(Name, "registered", Detail(_file, backup, replaced));
         }
 
         public Outcome Unregister()
@@ -462,11 +593,11 @@ public static class ClientRegistrar
             if (!File.Exists(_file)) return new Outcome(Name, "unchanged", "no config file");
             var root = LoadJson(_file, out var error);
             if (root == null) return new Outcome(Name, "skipped", error!);
-            if (root[_key] is not JObject servers || servers[ServerName] == null)
+            if (root[_key] is not JObject servers || RemoveEntries(servers).Count == 0)
                 return new Outcome(Name, "unchanged", "not registered");
 
+            // The file on disk is still the state before the removal.
             var backup = Backup(_file);
-            servers.Remove(ServerName);
             WriteAtomic(_file, root.ToString(Formatting.Indented));
             return new Outcome(Name, "removed", $"{_file} (backup {Path.GetFileName(backup)})");
         }
@@ -475,8 +606,7 @@ public static class ClientRegistrar
         {
             var root = LoadJson(_file, out var error);
             if (root == null) return new Outcome(Name, "error", error!);
-            var command = (root[_key] as JObject)?[ServerName]?["command"]?.Value<string>();
-            return Compare(Name, _file, command, target);
+            return JsonStatus(Name, _file, root[_key] as JObject, target);
         }
     }
 
@@ -507,21 +637,28 @@ public static class ClientRegistrar
                 .Append("args = []\n");
             if (_withEnabled) block.Append("enabled = true\n");
 
-            var without = RemoveTable(text, out _);
+            var replaced = OurLegacyTables(text);
+            var without = RemoveTable(text, ServerName, out _);
+            foreach (var name in replaced) without = RemoveTable(without, name, out _);
             var updated = without.TrimEnd('\r', '\n') + (without.Trim().Length > 0 ? "\n\n" : "") + block;
             if (Normalize(updated) == Normalize(text))
                 return new Outcome(Name, "unchanged", _file);
 
             var backup = File.Exists(_file) ? Backup(_file) : null;
             WriteAtomic(_file, updated);
-            return new Outcome(Name, "registered", backup != null ? $"{_file} (backup {Path.GetFileName(backup)})" : _file);
+            return new Outcome(Name, "registered", Detail(_file, backup, replaced));
         }
 
         public Outcome Unregister()
         {
             if (!File.Exists(_file)) return new Outcome(Name, "unchanged", "no config file");
             var text = File.ReadAllText(_file);
-            var without = RemoveTable(text, out var found);
+            var without = RemoveTable(text, ServerName, out var found);
+            foreach (var name in OurLegacyTables(text))
+            {
+                without = RemoveTable(without, name, out _);
+                found = true;
+            }
             if (!found) return new Outcome(Name, "unchanged", "not registered");
 
             var backup = Backup(_file);
@@ -530,19 +667,36 @@ public static class ClientRegistrar
         }
 
         public Outcome Status(string target)
-            => Compare(Name, _file, File.Exists(_file) ? ReadCommand(File.ReadAllText(_file)) : null, target);
+        {
+            var text = File.Exists(_file) ? File.ReadAllText(_file) : "";
+            var legacy = OurLegacyTables(text);
+            var command = ReadCommand(text, ServerName);
+            if (command == null && legacy.Count > 0)
+                return new Outcome(Name, "old-name", $"{_file} has the old {legacy[0]} entry and no {ServerName} entry");
+            var outcome = Compare(Name, _file, command, target);
+            return legacy.Count > 0 && outcome.Status == "ok"
+                ? new Outcome(Name, "old-name", $"{_file} also still has the old {legacy[0]} entry")
+                : outcome;
+        }
 
         private static string Normalize(string s) => s.Replace("\r\n", "\n").TrimEnd();
 
-        private static bool IsOurHeader(string trimmedLine, out bool exact)
+        /// <summary>The tables with an old name that start this server: the ones to replace.</summary>
+        private static List<string> OurLegacyTables(string text)
+            => LegacyServerNames
+                .Where(name => TableLines(text, name).Any(line => line.Contains(ServerFileName, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+        /// <summary>Is this line the header of [mcp_servers.name] (exact) or of one of its sub-tables?</summary>
+        private static bool IsHeaderOf(string trimmedLine, string name, out bool exact)
         {
             var header = trimmedLine.Trim('[', ']', ' ').Replace("\"", "");
-            exact = header == $"mcp_servers.{ServerName}";
-            return exact || header.StartsWith($"mcp_servers.{ServerName}.", StringComparison.Ordinal);
+            exact = header == $"mcp_servers.{name}";
+            return exact || header.StartsWith($"mcp_servers.{name}.", StringComparison.Ordinal);
         }
 
-        /// <summary>The command of [mcp_servers.arc-mcp], or null when the table is not there.</summary>
-        internal static string? ReadCommand(string text)
+        /// <summary>The lines of [mcp_servers.name] and its sub-tables, headers excluded.</summary>
+        private static IEnumerable<string> TableLines(string text, string name)
         {
             bool inTable = false;
             foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
@@ -550,7 +704,23 @@ public static class ClientRegistrar
                 var t = line.Trim();
                 if (t.StartsWith("["))
                 {
-                    inTable = IsOurHeader(t, out var exact) && exact;
+                    inTable = IsHeaderOf(t, name, out _);
+                    continue;
+                }
+                if (inTable) yield return line;
+            }
+        }
+
+        /// <summary>The command of [mcp_servers.name], or null when the table is not there.</summary>
+        internal static string? ReadCommand(string text, string name)
+        {
+            bool inTable = false;
+            foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
+            {
+                var t = line.Trim();
+                if (t.StartsWith("["))
+                {
+                    inTable = IsHeaderOf(t, name, out var exact) && exact;
                     continue;
                 }
                 if (!inTable) continue;
@@ -562,8 +732,8 @@ public static class ClientRegistrar
             return null;
         }
 
-        /// <summary>Removes [mcp_servers.arc-mcp] and its sub-tables, keeping everything else verbatim.</summary>
-        internal static string RemoveTable(string text, out bool found)
+        /// <summary>Removes [mcp_servers.name] and its sub-tables, keeping everything else verbatim.</summary>
+        internal static string RemoveTable(string text, string name, out bool found)
         {
             found = false;
             var lines = text.Replace("\r\n", "\n").Split('\n');
@@ -574,7 +744,7 @@ public static class ClientRegistrar
                 var t = line.Trim();
                 if (t.StartsWith("["))
                 {
-                    if (IsOurHeader(t, out _)) { skipping = true; found = true; continue; }
+                    if (IsHeaderOf(t, name, out _)) { skipping = true; found = true; continue; }
                     skipping = false;
                 }
                 if (!skipping) kept.Add(line);
@@ -609,13 +779,23 @@ public static class ClientRegistrar
 
         public Outcome Register(string exe)
         {
+            var before = LoadJson(_file, out _);
+            var wanted = BuildEntry(before?["mcpServers"] as JObject ?? new JObject(), exe, "stdio", withEnv: true);
+
+            // The CLI writes the plain entry only: an entry with the user's own launcher goes to the file.
             string? cliError = null;
-            var cli = FindCli();
+            var cli = LauncherOf(wanted) == null ? FindCli() : null;
             if (cli != null)
             {
                 Run(cli, "mcp", "remove", "--scope", "user", ServerName); // idempotent re-register
                 var (code, output) = Run(cli, "mcp", "add", "--scope", "user", ServerName, "--", exe);
-                if (code == 0) return new Outcome(Name, "registered", "claude mcp add --scope user");
+                if (code == 0)
+                {
+                    // The old name is ours to remove, and the CLI does not know about it.
+                    var replaced = RemoveLegacyFromFile();
+                    return new Outcome(Name, "registered", "claude mcp add --scope user"
+                        + (replaced.Count > 0 ? $"; {ReplacedMarker}{string.Join(", ", replaced)} entry" : ""));
+                }
                 cliError = output.Trim();
             }
 
@@ -626,20 +806,25 @@ public static class ClientRegistrar
                 servers = new JObject();
                 root["mcpServers"] = servers;
             }
-            var entry = new JObject
-            {
-                ["type"] = "stdio",
-                ["command"] = exe,
-                ["args"] = new JArray(),
-                ["env"] = new JObject(),
-            };
-            if (JToken.DeepEquals(servers[ServerName], entry))
+            if (!ApplyEntry(servers, wanted, out var replacedInFile))
                 return new Outcome(Name, "unchanged", _file);
 
             var backup = File.Exists(_file) ? Backup(_file) : null;
-            servers[ServerName] = entry;
             WriteAtomic(_file, root.ToString(Formatting.Indented));
-            return new Outcome(Name, "registered", backup != null ? $"{_file} (backup {Path.GetFileName(backup)})" : _file);
+            return new Outcome(Name, "registered", Detail(_file, backup, replacedInFile));
+        }
+
+        private List<string> RemoveLegacyFromFile()
+        {
+            if (!File.Exists(_file)) return new List<string>();
+            var root = LoadJson(_file, out _);
+            if (root?["mcpServers"] is not JObject servers) return new List<string>();
+            var replaced = OurLegacyEntries(servers);
+            if (replaced.Count == 0) return replaced;
+            Backup(_file);
+            foreach (var name in replaced) servers.Remove(name);
+            WriteAtomic(_file, root.ToString(Formatting.Indented));
+            return replaced;
         }
 
         public Outcome Unregister()
@@ -649,14 +834,13 @@ public static class ClientRegistrar
             if (cli != null)
                 removedByCli = Run(cli, "mcp", "remove", "--scope", "user", ServerName).Code == 0;
 
-            // Whatever the CLI did, the file must not keep the entry.
+            // Whatever the CLI did, the file must not keep the entry, under any of its names.
             if (File.Exists(_file))
             {
                 var root = LoadJson(_file, out _);
-                if (root?["mcpServers"] is JObject servers && servers[ServerName] != null)
+                if (root?["mcpServers"] is JObject servers && RemoveEntries(servers).Count > 0)
                 {
                     var backup = Backup(_file);
-                    servers.Remove(ServerName);
                     WriteAtomic(_file, root.ToString(Formatting.Indented));
                     return new Outcome(Name, "removed", $"{_file} (backup {Path.GetFileName(backup)})");
                 }
@@ -670,8 +854,7 @@ public static class ClientRegistrar
         {
             var root = LoadJson(_file, out var error);
             if (root == null) return new Outcome(Name, "error", error!);
-            var command = (root["mcpServers"] as JObject)?[ServerName]?["command"]?.Value<string>();
-            return Compare(Name, _file, command, target);
+            return JsonStatus(Name, _file, root["mcpServers"] as JObject, target);
         }
 
         private string? FindCli()

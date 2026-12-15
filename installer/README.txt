@@ -19,8 +19,15 @@ Where files go
 
 AI apps (configured automatically for the user who installs, and at Revit
 start for every other Windows user and for an AI app installed later). Only
-the "arc-mcp" entry is added; other MCP servers are left untouched; each file
-is backed up first (*.bak-arcmcp-<time>, the 10 newest are kept):
+the "arc-mcp-revit" entry is added; other MCP servers are left untouched; each
+file is backed up first (*.bak-arcmcp-<time>, the 10 newest are kept).
+Up to 1.0.6 the entry was called "arc-mcp": it is replaced by "arc-mcp-revit"
+in the same step, but only when it starts ARCMCP.Server.exe. The tools are
+then called mcp__arc-mcp-revit__...; a permission rule or a prompt that names
+the old tools needs the new name. A launcher of your own in front of the
+server (command = the launcher, the server path among its arguments, as used
+to hide the console window in Cursor) is kept in the JSON configs; only the
+server path is updated.
   Claude Desktop   claude_desktop_config.json in the app's data folder, which is
                    one of (every one that exists is written):
                      %APPDATA%\Claude

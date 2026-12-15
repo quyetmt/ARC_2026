@@ -39,7 +39,11 @@ Khác RevitCortex gốc (chạy song song được với RevitCortex):
   - `failureHandling.Attach(tx)`: dùng cùng chính sách cho transaction script tự mở.
   - Script tự đăng ký `app.FailuresProcessing` thì handler của nó được chạy trước khi ARC rollback.
 - `transactionMode`: `auto` | `manual` (script tự mở/commit transaction) | `group` | `readonly`. Giá trị lạ bị từ chối, không còn âm thầm chạy như `auto`.
-- Tên MCP `arc-mcp`, thư mục cấu hình `~/.arc-mcp`, AddInId riêng, icon theo bộ nhận diện ARC HCM.
+- Tên MCP `arc-mcp-revit` (từ 1.0.7; trước đó là `arc-mcp`), thư mục cấu hình `~/.arc-mcp` (không đổi), AddInId riêng, icon theo bộ nhận diện ARC HCM.
+- **Đổi tên MCP trong một lần cài** (1.0.7): bước đăng ký của bộ cài thêm mục `arc-mcp-revit` và thay luôn mục `arc-mcp` cũ trong cấu hình của mọi app AI,
+  nhưng chỉ khi mục cũ đó đúng là chạy `ARCMCP.Server.exe`; server khác (kể cả tên gần giống) không bị đụng tới, file nào sửa cũng có backup.
+  Chương trình bọc do người dùng tự đặt trước server (ví dụ `HiddenLaunch.exe` để ẩn cửa sổ console trong Cursor) được giữ nguyên, chỉ đổi đường dẫn server.
+  Tên tool trong app AI đổi thành `mcp__arc-mcp-revit__…`: quy tắc quyền hoặc prompt ghi tên cũ phải sửa theo.
 - **Đăng ký app AI trên máy mới** (từ 1.0.6; bản 1.0.5 bỏ sót cả hai trường hợp đầu mà vẫn báo cài xong):
   - Claude Desktop: ghi `claude_desktop_config.json` vào mọi thư mục dữ liệu có thật của app:
     `%APPDATA%\Claude`, `%LOCALAPPDATA%\Claude-Data` (hoặc thư mục con của nó, nơi bản cài mới để dữ liệu),
@@ -67,8 +71,8 @@ Repo chỉ có **một** bộ mã nguồn (`src/`, `installer/`). Bộ TMQ MCP �
 
 | Bộ | Định nghĩa | File cài | Tên MCP | Dữ liệu | Port mặc định |
 |---|---|---|---|---|---|
-| ARC MCP | chính là `src/` | `ARC-MCP-Setup-<ver>.exe` | `arc-mcp` | `~/.arc-mcp` | 8100–8199 |
-| TMQ MCP | `brands/TMQMCP/brand.json` + `overrides/` | `TMQ-MCP-Setup-<ver>.exe` | `tmq-mcp` | `~/.tmq-mcp` | 8200–8299 |
+| ARC MCP | chính là `src/` | `ARC-MCP-Setup-<ver>.exe` | `arc-mcp-revit` | `~/.arc-mcp` | 8100–8199 |
+| TMQ MCP | `brands/TMQMCP/brand.json` + `overrides/` | `TMQ-MCP-Setup-<ver>.exe` | `tmq-mcp-revit` | `~/.tmq-mcp` | 8200–8299 |
 
 - Sửa lỗi hay thêm tính năng: chỉ sửa trong `src/`, rồi chạy `Build-AllEditions.ps1` (build + test từng bộ). Không phát hành lẻ một bộ.
 - `installer/New-Edition.ps1 -Edition TMQMCP` chép nguồn ra thư mục tạm **ngoài repo**, đổi tên theo `brand.json`, chép đè các file trong `overrides/`

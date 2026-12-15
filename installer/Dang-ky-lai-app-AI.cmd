@@ -1,11 +1,12 @@
 @echo off
 title ARC MCP - dang ky lai cho cac app AI
 setlocal
-rem Dang ky lai MCP "arc-mcp" cho moi app AI cua tai khoan Windows dang dang nhap
+rem Dang ky lai MCP "arc-mcp-revit" cho moi app AI cua tai khoan Windows dang dang nhap
 rem (Claude Desktop, Claude Code, ChatGPT Codex, Grok Build, Cursor, VS Code...),
 rem tro toi ban server dang cai (doc tu registry).
-rem Dung khi: app AI khong thay arc-mcp, app AI duoc cai sau ARC MCP, hoac vua cap nhat ARC MCP.
-rem Khong xoa gi: chi them/sua muc arc-mcp, moi file cau hinh deu duoc backup truoc khi sua.
+rem Dung khi: app AI khong thay arc-mcp-revit, app AI duoc cai sau ARC MCP, hoac vua cap nhat ARC MCP.
+rem Chi them/sua muc arc-mcp-revit va thay muc ten cu "arc-mcp" cua chinh server nay;
+rem cac MCP server khac khong bi dung toi. Moi file cau hinh deu duoc backup truoc khi sua.
 
 set "SERVER="
 for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\ARC\ARC MCP" /v ServerPath 2^>nul ^| find "ServerPath"') do set "SERVER=%%B"
@@ -29,7 +30,7 @@ echo.
 echo ================ Ket qua kiem tra ================
 "%SERVER%" status < nul
 echo.
-echo XONG. Mo lai app AI de nhan arc-mcp.
+echo XONG. Mo lai app AI de nhan arc-mcp-revit.
 echo.
 pause
 exit /b 0
