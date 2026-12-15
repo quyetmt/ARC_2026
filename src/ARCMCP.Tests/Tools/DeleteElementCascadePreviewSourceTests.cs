@@ -23,12 +23,12 @@ public class DeleteElementCascadePreviewSourceTests
     public void DryRun_ProbesTheRealCascade_InsideARolledBackTransaction()
     {
         var src = ReadTool();
-        Assert.Contains("ARCMCP: Delete Preview", src);
+        Assert.Contains("ARC MCP Revit: Delete Preview", src);
         Assert.Contains("probeTx.RollBack()", src);
         // The probe must run inside the dryRun branch, before the real-delete path.
         var dryRunIdx = src.IndexOf("if (dryRun)", System.StringComparison.Ordinal);
         var probeIdx = src.IndexOf("probeTx", System.StringComparison.Ordinal);
-        var realDeleteIdx = src.IndexOf("ARCMCP: Delete Elements", System.StringComparison.Ordinal);
+        var realDeleteIdx = src.IndexOf("ARC MCP Revit: Delete Elements", System.StringComparison.Ordinal);
         Assert.True(dryRunIdx >= 0 && dryRunIdx < probeIdx && probeIdx < realDeleteIdx,
             "cascade probe must live inside the dryRun branch, before the real delete");
     }

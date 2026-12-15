@@ -6,7 +6,7 @@ using Xunit;
 namespace ARCMCP.Tests.Server;
 
 /// <summary>
-/// ARC MCP: from 1.0.7 the server is registered under a new name. One run of the
+/// ARC MCP Revit: from 1.0.7 the server is registered under a new name. One run of the
 /// registration (the setup does it) must leave every AI client with the new name
 /// only, pointing to the new server, without touching any other MCP server and
 /// without dropping a launcher the user put in front of the server. Everything

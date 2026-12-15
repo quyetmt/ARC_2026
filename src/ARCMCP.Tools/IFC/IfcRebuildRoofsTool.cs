@@ -79,7 +79,7 @@ public class IfcRebuildRoofsTool : ICortexTool
         // One TransactionGroup per invocation: the N per-element commits collapse
         // into a single undo step, and a mid-run failure can no longer leave a
         // fragmented undo stack behind.
-        using TransactionGroup? txGroup = dryRun ? null : new TransactionGroup(doc!, "ARCMCP: Rebuild Roofs");
+        using TransactionGroup? txGroup = dryRun ? null : new TransactionGroup(doc!, "ARC MCP Revit: Rebuild Roofs");
         txGroup?.Start();
 
         foreach (var ds in candidates)
@@ -143,7 +143,7 @@ public class IfcRebuildRoofsTool : ICortexTool
 
             try
             {
-                using var tx = new Transaction(doc!, "ARCMCP: Rebuild Roof");
+                using var tx = new Transaction(doc!, "ARC MCP Revit: Rebuild Roof");
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
 

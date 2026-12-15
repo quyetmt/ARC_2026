@@ -14,7 +14,7 @@ namespace ARCMCP.Tests.CodeExecution;
 /// (<see cref="FakeRevitFailureApi"/>) whose Transaction.Commit follows the
 /// documented pipeline, so the decisions can be exercised without Revit.
 ///
-/// Bug this covers (ARC MCP 1.0.2, Revit 2022, "circular chain of references"):
+/// Bug this covers (ARC MCP Revit 1.0.2, Revit 2022, "circular chain of references"):
 /// ARC's preprocessor rolled back on any error before the script could choose a
 /// resolution, and the script's own FailuresProcessing handler never ran.
 /// </summary>

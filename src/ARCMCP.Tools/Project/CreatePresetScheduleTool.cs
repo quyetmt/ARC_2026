@@ -34,7 +34,7 @@ public class CreatePresetScheduleTool : ICortexTool
 
         try
         {
-            using var tx = new Transaction(doc, "ARCMCP: Create Preset Schedule");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create Preset Schedule");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

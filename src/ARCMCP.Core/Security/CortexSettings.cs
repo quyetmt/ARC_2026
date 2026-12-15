@@ -15,14 +15,14 @@ public class CortexSettings
     public const int DefaultPortRangeEnd = 8199;
 
     /// <summary>
-    /// ARC MCP: send_code_to_revit is enabled by default and runs silently.
+    /// ARC MCP Revit: send_code_to_revit is enabled by default and runs silently.
     /// Set to false to refuse it at the tool-invocation boundary.
     /// </summary>
     [JsonProperty("EnableCodeExecution")]
     public bool EnableCodeExecution { get; set; } = true;
 
     /// <summary>
-    /// ARC MCP: when false (default) send_code_to_revit runs without any dialog.
+    /// ARC MCP Revit: when false (default) send_code_to_revit runs without any dialog.
     /// Every run is still recorded in audit.jsonl and the script is saved to ~/.arc-mcp/scripts.
     /// </summary>
     [JsonProperty("ConfirmCodeExecution")]

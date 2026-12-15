@@ -7,7 +7,7 @@ using ARCMCP.Server.Connection;
 namespace ARCMCP.Server.Tools;
 
 /// <summary>
-/// ARC MCP: every open Revit file has its own server/port, and a session stays on
+/// ARC MCP Revit: every open Revit file has its own server/port, and a session stays on
 /// one file. These tools let the AI see which files are open, which one it is
 /// bound to, and pick another one.
 /// </summary>
@@ -15,7 +15,7 @@ namespace ARCMCP.Server.Tools;
 public static class DocumentTools
 {
     [McpServerTool(Name = "list_revit_documents"), Description(
-        "List the Revit files that ARC MCP serves right now (one port per open file, across every running Revit 2022-2027) and show which " +
+        "List the Revit files that ARC MCP Revit serves right now (one port per open file, across every running Revit 2022-2027) and show which " +
         "file this session's tool calls go to. A session stays on ONE file: the one picked with select_revit_document, otherwise the file that " +
         "was active in Revit when the session sent its first command. It does not follow the user to another Revit window. " +
         "Call this first when several files are open, and before a batch of changes.")]

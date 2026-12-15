@@ -1071,7 +1071,7 @@ public partial class PowerBiExportWindow : Window
         var dlg = new OpenFileDialog
         {
             Title = "Importa profilo da file (.json)",
-            Filter = "Profili ARCMCP (*.json)|*.json",
+            Filter = "Profili ARC MCP Revit (*.json)|*.json",
             CheckFileExists = true
         };
         if (dlg.ShowDialog() != true) return;
@@ -1553,7 +1553,7 @@ public partial class PowerBiExportWindow : Window
             var router = ARCMCPApp.Instance?.Router;
             if (router == null)
             {
-                SetStatus("Router ARCMCP non disponibile. Riavvia Revit.");
+                SetStatus("Router ARC MCP Revit non disponibile. Riavvia Revit.");
                 return;
             }
 

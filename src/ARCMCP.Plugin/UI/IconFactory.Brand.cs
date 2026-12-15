@@ -7,7 +7,7 @@ namespace ARCMCP.Plugin.UI;
 
 /// <summary>
 /// Edition-specific ribbon icons (MCP Switch, Settings, Power BI).
-/// ARC MCP: the icons follow the ARC Ho Chi Minh brand guidelines (Visual
+/// ARC MCP Revit: the icons follow the ARC Ho Chi Minh brand guidelines (Visual
 /// Identity 11/2026): the ARC symbol is a square (7.4X x 8.7X) and a circle
 /// (diameter 8.7X) overlapping by 0.6X, in BIM Blue #005BAC, with the white
 /// "ARC" letters.

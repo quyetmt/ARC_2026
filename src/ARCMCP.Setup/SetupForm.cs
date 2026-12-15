@@ -19,7 +19,7 @@ namespace ARCMCP.Setup
 
         public SetupForm()
         {
-            Text = $"ARC MCP {MachineInstaller.Version} - Setup";
+            Text = $"ARC MCP Revit {MachineInstaller.Version} - Setup";
             Font = new Font("Segoe UI", 9F);
             ClientSize = new Size(620, 520);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -28,7 +28,7 @@ namespace ARCMCP.Setup
 
             var title = new Label
             {
-                Text = "ARC MCP: kết nối Revit 2022–2027 với AI (Claude, ChatGPT, Grok...)",
+                Text = "ARC MCP Revit: kết nối Revit 2022–2027 với AI (Claude, ChatGPT, Grok...)",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 Location = new Point(16, 14), AutoSize = true,
             };
@@ -112,7 +112,7 @@ namespace ARCMCP.Setup
                 {
                     var answer = MessageBox.Show(this,
                         "Claude Desktop đang mở.\n\n" +
-                        "Nếu không thoát hẳn, Claude Desktop sẽ ghi đè lại cấu hình và KHÔNG nhận ARC MCP.\n\n" +
+                        "Nếu không thoát hẳn, Claude Desktop sẽ ghi đè lại cấu hình và KHÔNG nhận ARC MCP Revit.\n\n" +
                         "Hãy thoát hẳn Claude Desktop: chuột phải biểu tượng Claude ở khay hệ thống " +
                         "(góc phải thanh taskbar) > Quit. Chỉ đóng cửa sổ là chưa đủ.\n\n" +
                         "- Retry (Thử lại): đã thoát Claude Desktop, cài tiếp.\n" +
@@ -135,11 +135,13 @@ namespace ARCMCP.Setup
             Append(code == 0 ? "Hoàn tất." : code == 1 ? "Xong, có cảnh báo (xem log ở trên)." : "Thất bại (xem log ở trên).");
             if (install && code != 2)
             {
-                Append("Mở Revit: tab Add-Ins > panel ARC MCP. Mỗi file Revit mở lên tự có port riêng (8100–8199). Khởi động lại app AI để nhận MCP arc-mcp-revit (tên cũ arc-mcp được thay tự động).");
+                Append("Mở Revit: tab Add-Ins > panel ARC MCP Revit. Mỗi file Revit mở lên tự có port riêng (8100–8199). Khởi động lại app AI để nhận MCP arc-mcp-revit (tên cũ arc-mcp được thay tự động).");
                 if (Program.ConfiguredClients == 0)
                     Append("CHƯA cấu hình được app AI nào cho tài khoản Windows này. Hãy mở app AI (ví dụ Claude Desktop) một lần, thoát hẳn, rồi chạy Dang-ky-lai-app-AI.cmd trong " + MachineInstaller.InstallRoot);
                 else
                     Append("Kiểm tra kết nối bất cứ lúc nào: chạy Kiem-tra-ket-noi.cmd trong " + MachineInstaller.InstallRoot);
+                if (Program.OldServerCopiesKept > 0)
+                    Append("Còn " + Program.OldServerCopiesKept + " bản server cũ đang được app AI dùng nên chưa xóa (không ảnh hưởng gì). Muốn dọn ngay: đóng hết các app AI rồi chạy lại bộ cài; nếu không, lần cập nhật sau sẽ tự dọn.");
                 if (Program.ReplacedOldName)
                     Append("Tên MCP đã đổi: arc-mcp -> arc-mcp-revit (mục cũ đã được thay, có backup). Tên tool trong app AI nay là mcp__arc-mcp-revit__...; quy tắc quyền hoặc prompt ghi tên cũ cần sửa theo.");
             }

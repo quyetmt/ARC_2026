@@ -234,7 +234,7 @@ public class CreateSurfaceBasedElementTool : ICortexTool
                 return;
         }
 
-        using var tx = new Transaction(doc, "ARCMCP: Create Surface Element");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Create Surface Element");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try

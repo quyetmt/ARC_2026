@@ -65,7 +65,7 @@ public static class AutoExportHook
 
         try
         {
-            // ARC MCP: talk to the server of the document that was just saved.
+            // ARC MCP Revit: talk to the server of the document that was just saved.
             var port = ARCMCPApp.Instance?.GetPortFor(e.Document) ?? 0;
             if (port <= 0) return;
 

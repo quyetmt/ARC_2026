@@ -75,7 +75,7 @@ public class CreateSheetTool : ICortexTool
                 if (first != null) tbId = first.Id;
             }
 
-            using var tx = new Transaction(doc, "ARCMCP: Create Sheet");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create Sheet");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

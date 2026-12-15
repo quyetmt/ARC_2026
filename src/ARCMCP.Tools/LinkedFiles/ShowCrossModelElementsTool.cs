@@ -233,7 +233,7 @@ public class ShowCrossModelElementsTool : ICortexTool
                 if (createSectionBox || pendingMarkers.Count > 0)
                     targetView = GetOrActivate3DView(doc, uiDoc);
 
-                using (var tx = new Transaction(doc, "ARCMCP: Show Cross Model Elements"))
+                using (var tx = new Transaction(doc, "ARC MCP Revit: Show Cross Model Elements"))
                 {
                     var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                     tx.Start();

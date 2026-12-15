@@ -2,27 +2,27 @@
 
 A Revit 2022–2027 solution in two parts:
 
-- **ARC MCP** (`src/ARCMCP.*`): a Revit add-in that connects Revit to AI apps (Claude, ChatGPT, Grok, and others) over MCP. It is a fork of RevitCortex v1.0.50 (MIT, Luigi Dattilo; see `src/LICENSE-RevitCortex.txt`).
+- **ARC MCP Revit** (`src/ARCMCP.*`): a Revit add-in that connects Revit to AI apps (Claude, ChatGPT, Grok, and others) over MCP. It is a fork of RevitCortex v1.0.50 (MIT, Luigi Dattilo; see `src/LICENSE-RevitCortex.txt`).
 - **ARC2026** (`ARC2026/`): a modeless WPF + MVVM add-in template.
 
-Add-in Revit 2022–2027 gồm hai phần: ARC MCP (nối Revit với AI qua MCP) và template add-in modeless WPF + MVVM. Chi tiết bằng tiếng Việt ở các mục dưới đây.
+Add-in Revit 2022–2027 gồm hai phần: ARC MCP Revit (nối Revit với AI qua MCP) và template add-in modeless WPF + MVVM. Chi tiết bằng tiếng Việt ở các mục dưới đây.
 
 
 Solution gồm 2 phần:
 
-- **ARC MCP** (`src/ARCMCP.*`): add-in nối Revit 2022–2027 với AI (Claude, ChatGPT, Grok…) qua MCP.
+- **ARC MCP Revit** (`src/ARCMCP.*`): add-in nối Revit 2022–2027 với AI (Claude, ChatGPT, Grok…) qua MCP.
   Fork từ RevitCortex v1.0.50 (MIT, Luigi Dattilo; xem `src/LICENSE-RevitCortex.txt`).
 - **ARC2026** (`ARC2026/`): template add-in modeless WPF + MVVM.
 
-## ARC MCP
+## ARC MCP Revit
 
 | Project | Vai trò |
 |---|---|
 | `ARCMCP.Core` | settings, session, audit log, registry các file đang mở (`~/.arc-mcp/instances`) |
-| `ARCMCP.Plugin` | add-in Revit: ribbon **ARC MCP**, mỗi file Revit một server TCP riêng |
+| `ARCMCP.Plugin` | add-in Revit: ribbon **ARC MCP Revit**, mỗi file Revit một server TCP riêng |
 | `ARCMCP.Tools` | ~290 tool Revit (giống RevitCortex) |
 | `ARCMCP.Server` | MCP server (stdio) cho app AI; lệnh `register` / `unregister` / `status` |
-| `ARCMCP.Setup` | bộ cài 1 file `ARC-MCP-Setup-<version>.exe` |
+| `ARCMCP.Setup` | bộ cài 1 file `arc-mcp-revit-setup-<version>.exe` (tên lấy từ `AssemblyName` của project này, chỉ sửa ở đó) |
 | `ARCMCP.Tests` | test (xUnit, chạy ở cấu hình Revit2026) |
 
 Khác RevitCortex gốc (chạy song song được với RevitCortex):
@@ -60,19 +60,19 @@ Khác RevitCortex gốc (chạy song song được với RevitCortex):
 Build bộ cài (cần Revit 2027 trên máy build vì bản 2027 compile theo API 27.2 đã cài). **Luôn build cả hai bộ:**
 
 ```powershell
-.\installer\Build-AllEditions.ps1    # -> artifacts\ARC-MCP-Setup-<version>.exe + artifacts\TMQ-MCP-Setup-<version>.exe
+.\installer\Build-AllEditions.ps1    # -> artifacts\arc-mcp-revit-setup-<version>.exe + artifacts\tmq-mcp-revit-setup-<version>.exe
 ```
 
 Cách cài và các app AI được cấu hình tự động: xem `installer/README.txt`.
 
-## Hai bộ từ một nguồn: ARC MCP và TMQ MCP
+## Hai bộ từ một nguồn: ARC MCP Revit và TMQ MCP
 
 Repo chỉ có **một** bộ mã nguồn (`src/`, `installer/`). Bộ TMQ MCP được sinh ra từ chính nguồn đó, nên sửa một lần là cả hai cùng nhận.
 
 | Bộ | Định nghĩa | File cài | Tên MCP | Dữ liệu | Port mặc định |
 |---|---|---|---|---|---|
-| ARC MCP | chính là `src/` | `ARC-MCP-Setup-<ver>.exe` | `arc-mcp-revit` | `~/.arc-mcp` | 8100–8199 |
-| TMQ MCP | `brands/TMQMCP/brand.json` + `overrides/` | `TMQ-MCP-Setup-<ver>.exe` | `tmq-mcp-revit` | `~/.tmq-mcp` | 8200–8299 |
+| ARC MCP Revit | chính là `src/` | `arc-mcp-revit-setup-<ver>.exe` | `arc-mcp-revit` | `~/.arc-mcp` | 8100–8199 |
+| TMQ MCP | `brands/TMQMCP/brand.json` + `overrides/` | `tmq-mcp-revit-setup-<ver>.exe` | `tmq-mcp-revit` | `~/.tmq-mcp` | 8200–8299 |
 
 - Sửa lỗi hay thêm tính năng: chỉ sửa trong `src/`, rồi chạy `Build-AllEditions.ps1` (build + test từng bộ). Không phát hành lẻ một bộ.
 - `installer/New-Edition.ps1 -Edition TMQMCP` chép nguồn ra thư mục tạm **ngoài repo**, đổi tên theo `brand.json`, chép đè các file trong `overrides/`
@@ -150,4 +150,4 @@ Code giữ ở C# 7.3 (không dùng record, `init`, range…) để build đư�
 
 ## License
 
-MIT. ARC MCP includes a fork of RevitCortex, also under the MIT License (copyright Luigi Dattilo; see `src/LICENSE-RevitCortex.txt`).
+MIT. ARC MCP Revit includes a fork of RevitCortex, also under the MIT License (copyright Luigi Dattilo; see `src/LICENSE-RevitCortex.txt`).

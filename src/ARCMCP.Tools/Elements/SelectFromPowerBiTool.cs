@@ -83,7 +83,7 @@ public class SelectFromPowerBiTool : ICortexTool
                     });
 
                 case "isolate":
-                    using (var tx = new Transaction(doc, "ARCMCP: Isolate from PBI"))
+                    using (var tx = new Transaction(doc, "ARC MCP Revit: Isolate from PBI"))
                     {
                         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                         tx.Start();

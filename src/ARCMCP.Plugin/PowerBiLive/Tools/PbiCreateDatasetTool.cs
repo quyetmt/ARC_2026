@@ -33,7 +33,7 @@ public class PbiCreateDatasetTool : ICortexTool
     public bool RequiresDocument => false;
     public bool IsDynamic => false;
     public string Description =>
-        "Creates a ARCMCP push dataset in Power BI. Idempotent: if a dataset with the same name exists, returns its id without creating a duplicate.";
+        "Creates an ARC MCP Revit push dataset in Power BI. Idempotent: if a dataset with the same name exists, returns its id without creating a duplicate.";
 
     public CortexResult<object> Execute(JObject input, CortexSession session)
     {

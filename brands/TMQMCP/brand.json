@@ -1,7 +1,6 @@
 {
   "id": "TMQMCP",
-  "displayName": "TMQ MCP",
-  "setupName": "TMQ-MCP-Setup",
+  "displayName": "TMQ MCP Revit",
   "description": "Second edition of the add-in, generated from the same source as ARC MCP. Nothing in its files, names or texts may refer to ARC.",
   "replace": [
     { "from": "ARC Ho Chi Minh", "to": "TMQ" },

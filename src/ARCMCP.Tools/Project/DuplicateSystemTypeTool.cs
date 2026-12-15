@@ -94,7 +94,7 @@ public class DuplicateSystemTypeTool : ICortexTool
             }
 
             // Duplicate
-            using (var tx = new Transaction(doc, "ARCMCP: Duplicate System Type"))
+            using (var tx = new Transaction(doc, "ARC MCP Revit: Duplicate System Type"))
             {
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
@@ -144,7 +144,7 @@ public class DuplicateSystemTypeTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
         var oldName = type.Name;
-        using var tx = new Transaction(doc, "ARCMCP: Rename Type");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Rename Type");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         type.Name = newName;
@@ -165,7 +165,7 @@ public class DuplicateSystemTypeTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
         var name = type!.Name;
-        using var tx = new Transaction(doc, "ARCMCP: Delete Type");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Delete Type");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var deleted = doc.Delete(type.Id);

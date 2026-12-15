@@ -1,4 +1,4 @@
-# ARC MCP uninstaller (Apps & features entry). Removes only ARC MCP:
+# ARC MCP Revit uninstaller (Apps & features entry). Removes only ARC MCP Revit:
 #  1. the arc-mcp-revit entry (and an old arc-mcp one) from this user's AI-client configs (backup kept),
 #  2. the add-in of Revit 2022-2027 (skips a Revit version that is running),
 #  3. the MCP server and the registry entries.
@@ -72,4 +72,4 @@ Remove-Item -Path $key -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ARC MCP' -Recurse -Force -ErrorAction SilentlyContinue
 # Only README/LICENSE and this script are left in $root: delete it after this process exits.
 Start-Process cmd.exe -WindowStyle Hidden -ArgumentList "/c timeout /t 3 >nul & rmdir /s /q `"$root`""
-Write-Host 'ARC MCP uninstalled.'
+Write-Host 'ARC MCP Revit uninstalled.'

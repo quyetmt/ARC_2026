@@ -66,7 +66,7 @@ public class CreateGridTool : ICortexTool
                     .Cast<Grid>().Select(g => g.Name),
                 StringComparer.OrdinalIgnoreCase);
 
-            using var tx = new Transaction(doc, "ARCMCP: Create Grid");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create Grid");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 
@@ -162,7 +162,7 @@ public class CreateGridTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
         var oldName = grid.Name;
-        using var tx = new Transaction(doc, "ARCMCP: Rename Grid");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Rename Grid");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         grid.Name = newName;
@@ -183,7 +183,7 @@ public class CreateGridTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
         var name = grid!.Name;
-        using var tx = new Transaction(doc, "ARCMCP: Delete Grid");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Delete Grid");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         doc.Delete(grid.Id);

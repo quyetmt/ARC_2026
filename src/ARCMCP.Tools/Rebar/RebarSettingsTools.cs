@@ -66,7 +66,7 @@ public class SetReinforcementSettingsTool : ICortexTool
         if (!session.RequestConfirmation("change reinforcement settings", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Set Reinforcement Settings");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Set Reinforcement Settings");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var warnings = new List<string>();
@@ -288,7 +288,7 @@ public class ManageRebarRoundingTool : ICortexTool
         if (!session.RequestConfirmation("change rebar rounding rules", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Manage Rebar Rounding");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Manage Rebar Rounding");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var warnings = new List<string>();
@@ -334,7 +334,7 @@ public class ManageFabricRoundingTool : ICortexTool
         if (!session.RequestConfirmation("change fabric rounding rules", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc!, "ARCMCP: Manage Fabric Rounding");
+        using var tx = new Transaction(doc!, "ARC MCP Revit: Manage Fabric Rounding");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var warnings = new List<string>();
@@ -494,7 +494,7 @@ public class ManageRebarNumberingTool : ICortexTool
         if (!session.RequestConfirmation("set rebar number", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Set Rebar Number");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Set Rebar Number");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var warnings = new List<string>();
@@ -592,7 +592,7 @@ public class CreateRebarBendingDetailTool : ICortexTool
         if (!session.RequestConfirmation("create rebar bending detail", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Create Rebar Bending Detail");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Create Rebar Bending Detail");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var warnings = new List<string>();
@@ -664,7 +664,7 @@ public class ModifyRebarBendingDetailTool : ICortexTool
         if (!session.RequestConfirmation("modify rebar bending detail", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Modify Rebar Bending Detail");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Modify Rebar Bending Detail");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try

@@ -103,7 +103,7 @@ public class CreateFilledRegionTool : ICortexTool
                 }
             }
 
-            using var tx = new Transaction(doc, "ARCMCP: Create Filled Region");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create Filled Region");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
             var region = FilledRegion.Create(doc, regionType.Id, view.Id, loops);

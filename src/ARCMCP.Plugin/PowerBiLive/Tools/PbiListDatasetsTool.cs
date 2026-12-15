@@ -21,7 +21,7 @@ public class PbiListDatasetsTool : ICortexTool
     public string Category => "PowerBI";
     public bool RequiresDocument => false;
     public bool IsDynamic => false;
-    public string Description => "Lists datasets in a Power BI workspace. Useful for finding an existing ARCMCP dataset before creating or publishing.";
+    public string Description => "Lists datasets in a Power BI workspace. Useful for finding an existing ARC MCP Revit dataset before creating or publishing.";
 
     public CortexResult<object> Execute(JObject input, CortexSession session)
     {

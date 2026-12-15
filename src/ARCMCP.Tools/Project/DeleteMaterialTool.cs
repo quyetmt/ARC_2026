@@ -67,7 +67,7 @@ public class DeleteMaterialTool : ICortexTool
             if (!session.RequestConfirmation("delete material", 1))
                 return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-            using (var tx = new Transaction(doc, "ARCMCP: Delete Material"))
+            using (var tx = new Transaction(doc, "ARC MCP Revit: Delete Material"))
             {
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();

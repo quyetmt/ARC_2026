@@ -40,7 +40,7 @@ public class SetProjectInfoTool : ICortexTool
 
         try
         {
-            using var tx = new Transaction(doc, "ARCMCP: Set Project Info");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Set Project Info");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

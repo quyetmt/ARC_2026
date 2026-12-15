@@ -61,7 +61,7 @@ public partial class UpdateNotificationWindow : Window
         switch (_state)
         {
             case NotifState.Idle:
-                NotifTitle.Text  = $"ARCMCP {info.RemoteVersion} disponibile";
+                NotifTitle.Text  = $"ARC MCP Revit {info.RemoteVersion} disponibile";
                 NotifDetail.Text = string.IsNullOrWhiteSpace(info.Changelog)
                     ? $"Versione corrente: {UpdateChecker.CurrentVersion}"
                     : info.Changelog;

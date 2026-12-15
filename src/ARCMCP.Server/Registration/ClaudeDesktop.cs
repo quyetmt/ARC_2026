@@ -5,7 +5,7 @@ using System.Text;
 namespace ARCMCP.Server.Registration;
 
 /// <summary>
-/// ARC MCP: where Claude Desktop keeps claude_desktop_config.json on Windows, and
+/// ARC MCP Revit: where Claude Desktop keeps claude_desktop_config.json on Windows, and
 /// whether the app is running. The file sits in the app's data folder, and that
 /// folder depends on how and when the app was installed:
 ///   %APPDATA%\Claude                                   classic install, or a package

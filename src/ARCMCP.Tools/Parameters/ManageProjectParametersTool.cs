@@ -167,7 +167,7 @@ public class ManageProjectParametersTool : ICortexTool
                 : (ElementBinding)app.Create.NewTypeBinding(categorySet);
 
             bool inserted;
-            using (var tx = new Transaction(doc, "ARCMCP: Create Project Parameter"))
+            using (var tx = new Transaction(doc, "ARC MCP Revit: Create Project Parameter"))
             {
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();
@@ -245,7 +245,7 @@ public class ManageProjectParametersTool : ICortexTool
         bool isShared = targetDef is ExternalDefinition;
         string method;
 
-        using (var tx = new Transaction(doc, "ARCMCP: Delete Project Parameter"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Delete Project Parameter"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
@@ -374,7 +374,7 @@ public class ManageProjectParametersTool : ICortexTool
             ? (ElementBinding)app.Create.NewInstanceBinding(categorySet)
             : (ElementBinding)app.Create.NewTypeBinding(categorySet);
 
-        using (var tx = new Transaction(doc, "ARCMCP: Change Parameter Binding Type"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Change Parameter Binding Type"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
@@ -575,7 +575,7 @@ public class ManageProjectParametersTool : ICortexTool
         // (see the collection loop above): iterating while holding a BindingMap reference and
         // then mutating via the same reference silently fails. ReInsert against a built-in
         // Revit-owned parameter (e.g. 'Material') returns false by design.
-        using var tx = new Transaction(doc, "ARCMCP: Modify Project Parameter");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Modify Project Parameter");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         var freshMap = doc.ParameterBindings;
@@ -703,7 +703,7 @@ public class ManageProjectParametersTool : ICortexTool
         var modified = new List<object>();
         var failed = new List<object>();
 
-        using (var tx = new Transaction(doc, "ARCMCP: Set Parameter Group"))
+        using (var tx = new Transaction(doc, "ARC MCP Revit: Set Parameter Group"))
         {
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();

@@ -8,10 +8,10 @@ using ARCMCP.Core.Security;
 namespace ARCMCP.Plugin.Communication;
 
 /// <summary>
-/// ARC MCP: makes sure the Windows user running Revit has ARC MCP registered in
+/// ARC MCP Revit: makes sure the Windows user running Revit has ARC MCP Revit registered in
 /// their AI clients (Claude, ChatGPT Codex, Grok Build, Cursor...). The installer
 /// registers the user who ran it; this covers every other user of the machine,
-/// and an AI app that was installed or first started after ARC MCP.
+/// and an AI app that was installed or first started after ARC MCP Revit.
 /// Runs at every Revit start, hidden, on a background thread: the server itself
 /// does nothing when neither its build nor the set of AI apps changed.
 /// </summary>

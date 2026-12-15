@@ -28,13 +28,13 @@ public class ToolExecutionHandler : IExternalEventHandler
     public CortexResult<object>? Result { get; private set; }
 
     /// <summary>
-    /// ARC MCP: the Revit document the pending request targets (one server per
+    /// ARC MCP Revit: the Revit document the pending request targets (one server per
     /// document). Null = run against whatever the session currently holds.
     /// </summary>
     public object? PendingDocument { get; set; }
 
     /// <summary>
-    /// ARC MCP: makes the session point at the given document. Invoked on the
+    /// ARC MCP Revit: makes the session point at the given document. Invoked on the
     /// Revit main thread, inside the same external event as the tool, so a
     /// ViewActivated switch can never slip in between the switch and the tool.
     /// </summary>
@@ -159,5 +159,5 @@ public class ToolExecutionHandler : IExternalEventHandler
         }
     }
 
-    public string GetName() => "ARCMCP Tool Execution";
+    public string GetName() => "ARC MCP Revit Tool Execution";
 }

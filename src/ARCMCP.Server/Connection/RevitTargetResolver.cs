@@ -25,7 +25,7 @@ public sealed class TargetResolution
 }
 
 /// <summary>
-/// ARC MCP: decides which Revit file (= which port) a tool call goes to.
+/// ARC MCP Revit: decides which Revit file (= which port) a tool call goes to.
 ///
 /// A session STICKS to one file. Order: ARCMCP_PORT env pin, then the file the
 /// session is bound to (picked with select_revit_document, or the file that was
@@ -135,7 +135,7 @@ public sealed class RevitTargetResolver
                     ErrorCode = "RevitDocumentClosed",
                     Error = $"The Revit file this session was working on ('{bound.Title}', port {bound.Port}) is no longer open, so nothing was sent. " +
                             (instances.Count == 0
-                                ? "No Revit file is served by ARC MCP right now. "
+                                ? "No Revit file is served by ARC MCP Revit right now. "
                                 : "Open files now: " + Describe(instances) + ". ") +
                             "Call select_revit_document with a port to continue on another file, or with 'auto' to bind to the file that is active in Revit.",
                 };
@@ -147,9 +147,9 @@ public sealed class RevitTargetResolver
                 {
                     Mode = TargetMode.Unbound,
                     ErrorCode = "NoRevitDocument",
-                    Error = "No Revit file is served by ARC MCP right now. Open a project in Revit (2022-2027) " +
-                            "with the ARC MCP add-in loaded; its server starts automatically. If it does not, " +
-                            "click 'MCP Switch' on the ARC MCP ribbon panel.",
+                    Error = "No Revit file is served by ARC MCP Revit right now. Open a project in Revit (2022-2027) " +
+                            "with the ARC MCP Revit add-in loaded; its server starts automatically. If it does not, " +
+                            "click 'MCP Switch' on the ARC MCP Revit ribbon panel.",
                 };
             }
 

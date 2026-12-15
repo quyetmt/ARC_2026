@@ -46,7 +46,7 @@ public class BatchModifyViewRangeTool : ICortexTool
         try
         {
             var results = new List<object>();
-            using var tx = new Transaction(doc, "ARCMCP: Modify View Range");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Modify View Range");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

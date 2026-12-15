@@ -43,14 +43,14 @@ public sealed class RevitBridge : IDisposable
             throw new InvalidOperationException(
                 $"Cannot connect to Revit on {_host}:{_port}. " +
                 $"The file served on that port may have just closed. Call list_revit_documents to see " +
-                $"the open files, or click 'MCP Switch' on the ARC MCP ribbon panel. " +
+                $"the open files, or click 'MCP Switch' on the ARC MCP Revit ribbon panel. " +
                 $"(SocketError: {ex.SocketErrorCode})", ex);
         }
         catch (OperationCanceledException)
         {
             throw new TimeoutException(
                 $"Timed out connecting to Revit on {_host}:{_port}. " +
-                $"Make sure Revit is open and the ARCMCP plugin is active.");
+                $"Make sure Revit is open and the ARC MCP Revit plugin is active.");
         }
         var stream = _client.GetStream();
         _reader = new StreamReader(stream, Encoding.UTF8);
@@ -130,7 +130,7 @@ public sealed class RevitBridge : IDisposable
 /// <summary>
 /// Manages a per-request TCP connection to the Revit plugin.
 /// Serializes access (only one command at a time, like the TS mutex).
-/// ARC MCP: the port is resolved on every call through <see cref="RevitTargetResolver"/>:
+/// ARC MCP Revit: the port is resolved on every call through <see cref="RevitTargetResolver"/>:
 /// the session stays on the file it is bound to and never follows the user to another one.
 /// </summary>
 public sealed class RevitConnectionManager

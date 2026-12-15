@@ -83,7 +83,7 @@ public class ImportTableTool : ICortexTool
                 colWidths[c] = maxLen * charWidthFt + cellPaddingFt;
             }
 
-            using var tx = new Transaction(doc, "ARCMCP: Import Table");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Import Table");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

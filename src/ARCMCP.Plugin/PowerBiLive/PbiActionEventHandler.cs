@@ -689,5 +689,5 @@ public class PbiActionEventHandler : IExternalEventHandler
             : cleaned;
     }
 
-    public string GetName() => "ARCMCP PBI Actions";
+    public string GetName() => "ARC MCP Revit PBI Actions";
 }

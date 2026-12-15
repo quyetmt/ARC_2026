@@ -6,7 +6,7 @@ using ARCMCP.Core.Tools;
 namespace ARCMCP.Plugin;
 
 /// <summary>
-/// ARC MCP: internal no-op tool (never registered with the router, so it is not
+/// ARC MCP Revit: internal no-op tool (never registered with the router, so it is not
 /// exposed over MCP). Dispatching it with a target document makes
 /// ToolExecutionHandler switch the session to that document on the Revit main
 /// thread; the tool itself does nothing.

@@ -5,7 +5,7 @@ using Xunit;
 namespace ARCMCP.Tests.Server;
 
 /// <summary>
-/// ARC MCP: the AI-client registration must only touch its own table in TOML
+/// ARC MCP Revit: the AI-client registration must only touch its own table in TOML
 /// configs (Codex, Grok Build) and keep every other server and setting verbatim.
 /// The table of the old name and the table of the new name are two tables:
 /// removing one never takes the other, nor a server whose name merely starts alike.

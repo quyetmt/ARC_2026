@@ -6,7 +6,7 @@ using System.Text;
 namespace ARCMCP.Setup
 {
     /// <summary>
-    /// ARC MCP: is the Claude Desktop app running? While it runs it keeps its settings
+    /// ARC MCP Revit: is the Claude Desktop app running? While it runs it keeps its settings
     /// in memory and writes them back, so an MCP entry added meanwhile is lost. The
     /// Claude Code CLI is also called claude.exe: the path tells them apart.
     /// (Same rule as ARCMCP.Server's ClaudeDesktop.IsRunning.)

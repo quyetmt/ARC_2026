@@ -54,7 +54,7 @@ public class CreatePlaceholderSheetsTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.InvalidInput, "sheets array is required for create");
 
         var results = new List<object>();
-        using var tx = new Transaction(doc, "ARCMCP: Create Placeholder Sheets");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Create Placeholder Sheets");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
 
@@ -124,7 +124,7 @@ public class CreatePlaceholderSheetsTool : ICortexTool
             return CortexResult<object>.Fail(CortexErrorCode.ElementNotFound, "No title block found");
 
         var results = new List<object>();
-        using var tx = new Transaction(doc, "ARCMCP: Convert Placeholder Sheets");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Convert Placeholder Sheets");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
 
@@ -175,7 +175,7 @@ public class CreatePlaceholderSheetsTool : ICortexTool
         if (!session.RequestConfirmation("delete placeholder sheets", sheetIds.Count))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Delete Placeholder Sheets");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Delete Placeholder Sheets");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         int deleted = 0;

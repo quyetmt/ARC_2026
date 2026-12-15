@@ -81,7 +81,7 @@ public partial class GeneralSettingsPage : Page
         switch (UpdateChecker.State)
         {
             case UpdateChecker.DownloadState.Idle:
-                UpdateTitle.Text = $"ARCMCP {info.RemoteVersion} disponibile";
+                UpdateTitle.Text = $"ARC MCP Revit {info.RemoteVersion} disponibile";
                 UpdateDetail.Text = $"Sei sulla {UpdateChecker.CurrentVersion} — {info.Changelog}";
                 UpdateProgressGrid.Visibility = Visibility.Collapsed;
                 SetActionButton("Download & Install", "#FFB300", "#FF8F00", isEnabled: true);

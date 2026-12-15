@@ -1,10 +1,11 @@
 #Requires -Version 5.1
 <#
-  Builds the single-file ARC MCP installer:
-    artifacts\ARC-MCP-Setup-<version>.exe
+  Builds the single-file ARC MCP Revit installer:
+    artifacts\<setup name>-<version>.exe
+  The setup name is the AssemblyName of src\ARCMCP.Setup\ARCMCP.Setup.csproj: change it there, nowhere else.
   1. publish the plugin + tools for Revit 2022..2027
   2. publish the self-contained MCP server (win-x64)
-  3. zip everything as payload.zip and embed it into ARC-MCP-Setup.exe
+  3. zip everything as payload.zip and embed it into the setup exe
   Revit 2027 is compiled against the local Revit 2027 install (API 27.2 identity),
   so build on a machine that has Revit 2027. Nothing is installed by this script.
 #>
@@ -89,17 +90,20 @@ try {
 }
 finally { $zip.Dispose() }
 
-Write-Host '== ARC-MCP-Setup.exe' -ForegroundColor Cyan
 $setupProj = Join-Path $src 'ARCMCP.Setup\ARCMCP.Setup.csproj'
+$setupName = @(([xml](Get-Content -LiteralPath $setupProj -Raw)).Project.PropertyGroup.AssemblyName | Where-Object { $_ })[0]
+if (-not $setupName) { throw "No AssemblyName in $setupProj" }
+Write-Host "== $setupName.exe" -ForegroundColor Cyan
 $setupOut = Join-Path $artifacts 'setup-build'
+if (Test-Path $setupOut) { Remove-Item $setupOut -Recurse -Force }
 Invoke-Dotnet @('build', $setupProj, '-c', 'Revit2026', '-o', $setupOut, "-p:PayloadZip=$payloadZip", '-nologo', '-v', 'q')
-$info = (Get-Item (Join-Path $setupOut 'ARC-MCP-Setup.exe')).VersionInfo
+$info = (Get-Item (Join-Path $setupOut "$setupName.exe")).VersionInfo
 $version = '{0}.{1}.{2}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart
-$final = Join-Path $artifacts "ARC-MCP-Setup-$version.exe"
-Copy-Item (Join-Path $setupOut 'ARC-MCP-Setup.exe') $final -Force
+$final = Join-Path $artifacts "$setupName-$version.exe"
+Copy-Item (Join-Path $setupOut "$setupName.exe") $final -Force
 
 # Smoke check of the final exe: /check only reads the embedded payload and writes a log.
-$checkLog = Join-Path ([IO.Path]::GetTempPath()) 'ARC-MCP-Setup.log'
+$checkLog = Join-Path ([IO.Path]::GetTempPath()) "$setupName.log"
 if (Test-Path $checkLog) { Remove-Item $checkLog -Force }
 $p = Start-Process -FilePath $final -ArgumentList '/check' -Wait -PassThru
 $checkText = if (Test-Path $checkLog) { Get-Content $checkLog -Raw } else { '' }

@@ -11,7 +11,7 @@ public class CortexSettingsTests
     {
         var tempPath = Path.Combine(Path.GetTempPath(), $"rc-test-{System.Guid.NewGuid():N}.json");
         var settings = CortexSettings.Load(tempPath);
-        // ARC MCP: code execution on and silent, per-file ports 8100-8199, auto start.
+        // ARC MCP Revit: code execution on and silent, per-file ports 8100-8199, auto start.
         Assert.True(settings.EnableCodeExecution);
         Assert.False(settings.ConfirmCodeExecution);
         Assert.Equal((8100, 8199), settings.GetPortRange());

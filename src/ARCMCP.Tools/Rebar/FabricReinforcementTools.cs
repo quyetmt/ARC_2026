@@ -90,7 +90,7 @@ public class CreateFabricAreaTool : ICortexTool
         if (!session.RequestConfirmation("create fabric area", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Create Fabric Area");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Create Fabric Area");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -184,7 +184,7 @@ public class CreateFabricSheetTool : ICortexTool
         if (!session.RequestConfirmation("create fabric sheet", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Create Fabric Sheet");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Create Fabric Sheet");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -258,7 +258,7 @@ public class PlaceFabricSheetTool : ICortexTool
         if (!session.RequestConfirmation("place fabric sheet", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Place Fabric Sheet");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Place Fabric Sheet");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -334,7 +334,7 @@ public class SetFabricSheetBendProfileTool : ICortexTool
         if (!session.RequestConfirmation("set fabric sheet bend profile", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Set Fabric Sheet Bend Profile");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Set Fabric Sheet Bend Profile");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try
@@ -391,7 +391,7 @@ public class RemoveFabricReinforcementSystemTool : ICortexTool
         if (!session.RequestConfirmation("remove fabric area system", 1))
             return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
-        using var tx = new Transaction(doc, "ARCMCP: Remove Fabric Reinforcement System");
+        using var tx = new Transaction(doc, "ARC MCP Revit: Remove Fabric Reinforcement System");
         var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
         tx.Start();
         try

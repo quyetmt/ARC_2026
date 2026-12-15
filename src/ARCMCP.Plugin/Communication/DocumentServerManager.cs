@@ -13,7 +13,7 @@ using ARCMCP.Core.Session;
 namespace ARCMCP.Plugin.Communication;
 
 /// <summary>
-/// ARC MCP: one TCP server per open Revit document. Each server gets the first
+/// ARC MCP Revit: one TCP server per open Revit document. Each server gets the first
 /// free port in the configured range every time its document opens, advertises
 /// itself in ~/.arc-mcp/instances, and routes every request to its own document.
 /// All public members are called on the Revit main thread except

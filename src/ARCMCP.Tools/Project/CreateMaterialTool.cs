@@ -44,7 +44,7 @@ public class CreateMaterialTool : ICortexTool
         {
             ElementId newMatId;
 
-            using (var tx = new Transaction(doc, "ARCMCP: Create Material"))
+            using (var tx = new Transaction(doc, "ARC MCP Revit: Create Material"))
             {
                 var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
                 tx.Start();

@@ -166,7 +166,7 @@ public class CortexRouter
         => Route(toolName, input, targetDocument: null);
 
     /// <summary>
-    /// ARC MCP: routes a request on behalf of the per-document server bound to
+    /// ARC MCP Revit: routes a request on behalf of the per-document server bound to
     /// <paramref name="targetDocument"/>. The session is switched to that document
     /// on the Revit main thread before the pre-checks and the cache lookup run, and
     /// the tool's own external event re-asserts it right before executing.
@@ -189,7 +189,7 @@ public class CortexRouter
         if (_disabledTools.Contains(toolName))
             return CortexResult<object>.Fail(CortexErrorCode.InvalidInput,
                 $"Tool '{toolName}' is disabled",
-                suggestion: "Enable it in ARCMCP Settings > Tools");
+                suggestion: "Enable it in ARC MCP Revit Settings > Tools");
 
         if (tool.RequiresDocument && _session.Store.Get<object>("activeDocument") == null)
             return CortexResult<object>.Fail(CortexErrorCode.InvalidInput,

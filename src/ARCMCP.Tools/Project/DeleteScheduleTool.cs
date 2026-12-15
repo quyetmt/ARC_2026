@@ -56,7 +56,7 @@ public class DeleteScheduleTool : ICortexTool
                 return CortexResult<object>.Fail(CortexErrorCode.Cancelled, "Operation cancelled by user");
 
             var name = schedule.Name;
-            using var tx = new Transaction(doc, "ARCMCP: Delete Schedule");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Delete Schedule");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
             doc.Delete(schedule.Id);

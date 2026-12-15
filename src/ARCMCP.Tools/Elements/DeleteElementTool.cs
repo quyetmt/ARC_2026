@@ -97,7 +97,7 @@ public class DeleteElementTool : ICortexTool
                 try
                 {
                     List<ElementId> wouldDeleteIds;
-                    using (var probeTx = new Transaction(doc, "ARCMCP: Delete Preview"))
+                    using (var probeTx = new Transaction(doc, "ARC MCP Revit: Delete Preview"))
                     {
                         TransactionFailureHandling.SuppressWarnings(probeTx);
                         probeTx.Start();
@@ -157,7 +157,7 @@ public class DeleteElementTool : ICortexTool
         try
         {
             ICollection<ElementId> deletedIds;
-            using var tx = new Transaction(doc, "ARCMCP: Delete Elements");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Delete Elements");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
             try

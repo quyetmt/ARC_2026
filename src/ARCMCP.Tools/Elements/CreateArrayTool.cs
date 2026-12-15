@@ -69,7 +69,7 @@ public class CreateArrayTool : ICortexTool
                     return CortexResult<object>.Fail(CortexErrorCode.InvalidInput,
                         "Associative arrays need an active view. Activate a view, or pass associative=false for loose copies.");
 
-                using var atx = new Transaction(doc, "ARCMCP: Create Array (associative)");
+                using var atx = new Transaction(doc, "ARC MCP Revit: Create Array (associative)");
                 var atxFailures = TransactionFailureHandling.SuppressWarnings(atx);
                 atx.Start();
                 ElementId arrayId;
@@ -108,7 +108,7 @@ public class CreateArrayTool : ICortexTool
                 });
             }
 
-            using var tx = new Transaction(doc, "ARCMCP: Create Array");
+            using var tx = new Transaction(doc, "ARC MCP Revit: Create Array");
             var txFailures = TransactionFailureHandling.SuppressWarnings(tx);
             tx.Start();
 

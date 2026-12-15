@@ -11,7 +11,7 @@ using Microsoft.Win32;
 namespace ARCMCP.Setup
 {
     /// <summary>
-    /// Machine-wide part of the ARC MCP install (needs admin): plugin files for
+    /// Machine-wide part of the ARC MCP Revit install (needs admin): plugin files for
     /// every selected Revit version, the MCP server, the uninstall entry.
     /// Never stops or touches a running Revit: a version whose Revit.exe is
     /// running is skipped and reported.
@@ -203,7 +203,7 @@ namespace ARCMCP.Setup
                 var uninstallScript = Path.Combine(InstallRoot, "Uninstall-ARCMCP.ps1");
                 using (var key = hklm.CreateSubKey(UninstallKeyPath))
                 {
-                    key.SetValue("DisplayName", "ARC MCP (Revit 2022-2027)");
+                    key.SetValue("DisplayName", "ARC MCP Revit (2022-2027)");
                     key.SetValue("DisplayVersion", Version);
                     key.SetValue("Publisher", "ARC Ho Chi Minh");
                     key.SetValue("InstallLocation", InstallRoot);

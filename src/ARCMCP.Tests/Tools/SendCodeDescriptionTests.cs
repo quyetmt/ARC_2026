@@ -48,7 +48,7 @@ public class SendCodeDescriptionTests
     [Fact]
     public void ServerDescription_StatesSilentRunAndAuditLog()
     {
-        // ARC MCP: scripts run without an in-Revit dialog (user requirement), so the
+        // ARC MCP Revit: scripts run without an in-Revit dialog (user requirement), so the
         // description must not promise a confirmation and must point at the audit log.
         var desc = ServerToolDescription();
         Assert.DoesNotContain("require an in-Revit confirmation", desc);
