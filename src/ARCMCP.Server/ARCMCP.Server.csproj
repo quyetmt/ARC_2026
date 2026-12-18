@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
-    <Version>1.0.9</Version>
+    <Version>1.0.10</Version>
     <Product>ARC MCP Revit</Product>
     <Company>ARC Ho Chi Minh</Company>
   </PropertyGroup>
