@@ -19,7 +19,8 @@ public class AuditLoggerRedirectTests
         new AuditLogger().Log(marker, "(no params)", success: true);
 
         Assert.True(File.Exists(TestEnvironment.AuditFile));
-        Assert.Contains(marker, File.ReadAllText(TestEnvironment.AuditFile));
+        // Every test of this run logs to the same file: read it without locking the writers out.
+        Assert.Contains(marker, ReadWhileInUse(TestEnvironment.AuditFile));
         foreach (var folder in Directory.GetDirectories(profile, ".*-mcp"))
         {
             var real = Path.Combine(folder, "audit.jsonl");
@@ -29,8 +30,9 @@ public class AuditLoggerRedirectTests
     }
 
     /// <summary>
-    /// The real audit trail belongs to the user: a running Revit may be appending to it
-    /// at this very moment, so it is read without asking for exclusive access.
+    /// An audit file is read without asking for exclusive access: a running Revit may be
+    /// appending to the user's real one at this very moment, and the other tests of this
+    /// run append to the test one.
     /// </summary>
     private static string ReadWhileInUse(string file)
     {
