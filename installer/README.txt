@@ -9,7 +9,7 @@ Install
   Only some versions:                 arc-mcp-revit-setup-<version>.exe /silent /versions:2024,2025
   Uninstall:                          arc-mcp-revit-setup-<version>.exe /uninstall /silent
                                       (or Windows Settings > Apps > "ARC MCP Revit")
-  Log: %TEMP%\arc-mcp-revit-setup.log
+  Log: %TEMP%\arc-mcp-revit-setup.log (written by the setup window too, from 1.0.12)
 
 Where files go
   Revit 2022-2026  C:\ProgramData\Autodesk\Revit\Addins\<year>\ARCMCP.addin + ARCMCP\
