@@ -6,4 +6,10 @@
     <TargetPlatformSdkPath Condition="'$(TargetPlatformSdkPath)' == '' And Exists('C:\Program Files (x86)\Windows Kits\10\')">C:\Program Files (x86)\Windows Kits\10\</TargetPlatformSdkPath>
     <TargetPlatformDisplayName>Windows</TargetPlatformDisplayName>
   </PropertyGroup>
+  <!-- Publisher. This is the ONE place it is defined: every assembly built from this tree carries it as its
+       Company (file properties), and the installer writes it as "Publisher" in Windows' list of installed apps
+       (MachineInstaller.Publisher). -->
+  <PropertyGroup>
+    <Company>ARC Ho Chi Minh Co., Ltd.</Company>
+  </PropertyGroup>
 </Project>

@@ -55,6 +55,7 @@ Khác RevitCortex gốc (chạy song song được với RevitCortex):
   - `status`: báo cáo chỉ-đọc (app AI nào trỏ đúng server, add-in theo bản Revit, file Revit đang được phục vụ); không kết nối vào Revit.
   - `Dang-ky-lai-app-AI.cmd` và `Kiem-tra-ket-noi.cmd` được cài vào thư mục cài để người dùng bấm đúp.
 - **Nhật ký audit không mất dòng** (từ 1.0.10): nhiều file Revit hoặc nhiều Revit ghi `audit.jsonl` cùng lúc thì lần lượt ghi; file đang bị chương trình khác giữ thì thử lại trong chốc lát, dòng chưa ghi được được giữ trong bộ nhớ và ghi cùng dòng kế tiếp.
+- **Publisher** (từ 1.0.11): `ARC Ho Chi Minh Co., Ltd.`, khai báo MỘT chỗ ở `src/Directory.Build.props` (`<Company>`). Thuộc tính Company của mọi file build ra và cột Publisher trong danh sách Apps của Windows đều lấy từ đó; `VendorDescription` trong hai file `.addin` ghi cùng tên.
 - Hỗ trợ thêm **Revit 2022**. Revit 2027 cài vào `C:\Program Files\Autodesk\Revit\Addins\2027` (isolated context `ARCMCP_Isolated`).
 - Bỏ phần tự kiểm tra cập nhật và nút gửi log về tác giả gốc.
 

@@ -6,6 +6,6 @@
     <FullClassName>ARCMCP.Plugin.ARCMCPApp</FullClassName>
     <AddInId>7326CD31-57CD-4CA8-92F1-43006C60C9EA</AddInId>
     <VendorId>ARCHCM</VendorId>
-    <VendorDescription>ARC Ho Chi Minh - ARC MCP Revit (based on RevitCortex, MIT)</VendorDescription>
+    <VendorDescription>ARC Ho Chi Minh Co., Ltd. - ARC MCP Revit (based on RevitCortex, MIT)</VendorDescription>
   </AddIn>
 </RevitAddIns>
