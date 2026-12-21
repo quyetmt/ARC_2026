@@ -161,6 +161,31 @@ namespace ARCMCP.Setup
             }
         }
 
+        /// <summary>
+        /// The log of an install or uninstall started from the setup window: every line goes to the window and
+        /// to the log file, under a header like the one a /silent run writes, so the two kinds of run read alike.
+        /// </summary>
+        public static Action<string> WindowLog(string action, string details, Action<string> window)
+        {
+            TryAppendLog($"=== ARC MCP Revit {MachineInstaller.Version} {action} {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===");
+            if (!string.IsNullOrEmpty(details)) TryAppendLog(details);
+            return line =>
+            {
+                TryAppendLog(line);
+                window(line);
+            };
+        }
+
+        /// <summary>
+        /// Appends one line to the log file. A log that cannot be written (temp folder read-only, file held
+        /// open by another program) must not stop a setup the user is watching in the window: the line is dropped.
+        /// </summary>
+        public static void TryAppendLog(string line)
+        {
+            try { File.AppendAllText(LogPath, line + Environment.NewLine, Encoding.UTF8); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+        }
+
         public static int RunCheck(Action<string> log)
         {
             log($"=== ARC MCP Revit {MachineInstaller.Version} check {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===");

@@ -105,6 +105,7 @@ namespace ARCMCP.Setup
             }
 
             bool register = _register.Checked;
+            bool claudeLeftRunning = false;
             if (install && register)
             {
                 // A running Claude Desktop writes its old settings back: the entry added now would be lost.
@@ -120,13 +121,19 @@ namespace ARCMCP.Setup
                         "- Abort (Hủy bỏ): dừng, chưa cài gì.",
                         Text, MessageBoxButtons.AbortRetryIgnore, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
                     if (answer == DialogResult.Abort) { Append("Đã dừng: chưa cài gì."); return; }
-                    if (answer == DialogResult.Ignore) break;
+                    if (answer == DialogResult.Ignore) { claudeLeftRunning = true; break; }
                 }
             }
 
             _install.Enabled = _uninstall.Enabled = _close.Enabled = false;
             Append(install ? "Đang cài... (Windows sẽ hỏi quyền Administrator)" : "Đang gỡ...");
-            Action<string> log = line => BeginInvoke(new Action(() => Append(line)));
+            // The window shows the lines; the log file keeps them (the guide points support to that file).
+            var details = !install ? "Setup window."
+                : "Setup window. Revit versions selected: " + string.Join(", ", selected)
+                  + "; configure AI apps: " + (register ? "yes" : "no")
+                  + (claudeLeftRunning ? "; Claude Desktop was left running (Ignore)" : "");
+            Action<string> log = Program.WindowLog(install ? "install" : "uninstall", details,
+                line => BeginInvoke(new Action(() => Append(line))));
 
             int code = await Task.Run(() => install
                 ? Program.RunInstall(selected, register, log)
