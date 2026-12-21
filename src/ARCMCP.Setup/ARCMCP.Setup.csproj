@@ -17,10 +17,10 @@
     <Configurations>Revit2022;Revit2023;Revit2024;Revit2025;Revit2026;Revit2027</Configurations>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.0.10</Version>
+    <Version>1.0.11</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>ARC MCP Revit</Product>
-    <Company>ARC Ho Chi Minh</Company>
+    <!-- Company (the publisher) is defined once for every project, in src\Directory.Build.props. -->
     <Description>ARC MCP Revit installer for Revit 2022-2027</Description>
     <PayloadZip Condition="'$(PayloadZip)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\payload.zip</PayloadZip>
   </PropertyGroup>

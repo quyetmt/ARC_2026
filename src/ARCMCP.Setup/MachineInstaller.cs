@@ -31,6 +31,13 @@ namespace ARCMCP.Setup
         public static string Version =>
             Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
+        /// <summary>
+        /// Publisher shown in Windows' list of installed apps: the Company of this setup,
+        /// defined once in src\Directory.Build.props.
+        /// </summary>
+        public static string Publisher =>
+            Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? "";
+
         public static string ProgramFiles =>
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
 
@@ -205,7 +212,7 @@ namespace ARCMCP.Setup
                 {
                     key.SetValue("DisplayName", "ARC MCP Revit (2022-2027)");
                     key.SetValue("DisplayVersion", Version);
-                    key.SetValue("Publisher", "ARC Ho Chi Minh");
+                    key.SetValue("Publisher", Publisher);
                     key.SetValue("InstallLocation", InstallRoot);
                     key.SetValue("UninstallString",
                         $"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"{uninstallScript}\"");
